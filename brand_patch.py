@@ -25,6 +25,9 @@ TAGLINE = '아이 탈것·놀이기구 케어 렌탈'
 SLOGAN = '타고, 뛰고, 깨끗하게. 리보카'
 
 LOGO = 'assets/riboca-logo.png'
+APPLE_ICON = 'assets/apple-touch-icon.png'
+# 로고 자산을 바꿀 때 브라우저·홈화면 캐시가 옛 그림을 붙들지 않도록 붙이는 버전 표식
+LOGO_VER = '?v=20261212'  # 2026-12-12 최종 로고(시안 1 · 'i' 위 십자 별빛 점)
 
 # 대문자 R·B·C 를 각각 Aqua · Coral · Mint 로 강조한 워드마크
 W = (('R', '#149BA6'), ('i', None), ('B', '#D8401F'), ('o', None), ('C', '#2F9447'), ('a', None))
@@ -54,15 +57,15 @@ def _rep(text, old, new, count=0):
 
 def logo_img(size, cls=''):
     c = f' class="{cls}"' if cls else ''
-    return (f'<img{c} src="{LOGO}" alt="리보카 RiBoCa" width="{size}" height="{size}" '
+    return (f'<img{c} src="{LOGO}{LOGO_VER}" alt="리보카 RiBoCa" width="{size}" height="{size}" '
             'decoding="async">')
 
 
 # ── 1. 파비콘 · apple-touch-icon ─────────────────────────────────────────────
 LOGO_HEAD = (
-    f'<link rel="icon" type="image/png" sizes="512x512" href="{LOGO}">\n'
-    f'<link rel="shortcut icon" href="{LOGO}">\n'
-    f'<link rel="apple-touch-icon" sizes="180x180" href="{LOGO}">\n'
+    f'<link rel="icon" type="image/png" sizes="512x512" href="{LOGO}{LOGO_VER}">\n'
+    f'<link rel="shortcut icon" href="{LOGO}{LOGO_VER}">\n'
+    f'<link rel="apple-touch-icon" sizes="180x180" href="{APPLE_ICON}{LOGO_VER}">\n'
     '<meta name="theme-color" content="#FBECDD">\n'
 )
 
