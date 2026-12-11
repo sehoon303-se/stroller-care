@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" type="image/png" sizes="512x512" href="assets/riboca-logo.png">
+<link rel="shortcut icon" href="assets/riboca-logo.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/riboca-logo.png">
+<meta name="theme-color" content="#FBECDD">
+
 <title>리보카 RiBoCa 매니저 · 아이 탈것·놀이기구 케어 렌탈</title>
 <style>
 :root{
@@ -76,11 +81,31 @@ a{text-decoration:none}
 .toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;z-index:70;transition:transform .25s ease;pointer-events:none}
 .toast.on{transform:translateX(-50%) translateY(0)}
 </style>
+<style id="riboca-brand">
+/* ===== 리보카 RiBoCa 브랜드 ===== */
+:root{
+  color-scheme:light;
+  --paper:#FBECDD;--card:#FFFFFF;--ink:#3B4042;--mute:#55595B;--line:#EADBC8;
+  --accent:#149BA6;--accent-bg:#E3F7F9;
+  --warn:#8A7312;--warn-bg:#FDF3DC;
+  --brand:#34CBD6;--brand-dk:#149BA6;--brand-bg:#E3F7F9;
+  --mint:#65C17A;--mint-dk:#2F9447;--mint-bg:#EAF6EC;
+  --coral:#FD623C;--coral-dk:#D8401F;--coral-bg:#FFEAE3;
+  --cream:#F8DEC4;--ivory:#FBECDD;--charcoal:#55595B;
+}
+body{background:#F1DFCB}
+.app{box-shadow:0 0 32px rgba(85,89,91,.08)}
+.brand .brand-mark.logo{width:34px;height:34px;border-radius:10px;background:#fff;box-shadow:0 3px 8px rgba(85,89,91,.16);overflow:hidden;display:block;flex:none}
+.brand .brand-mark.logo img{width:100%;height:100%;display:block;object-fit:cover}
+.act{background:var(--brand-dk)}
+.login-btn{background:var(--brand-dk);box-shadow:0 8px 18px rgba(20,155,166,.22)}
+.kpi.acc b{color:var(--brand-dk)}
+</style>
 </head>
 <body>
 <div class="app">
   <div class="topbar">
-    <div class="brand"><span class="brand-dot"></span>리보카 <em style="font-style:normal;font:700 10px var(--mono);letter-spacing:.08em;color:var(--mute);margin-left:2px;position:relative;top:-1px"><b style="font-weight:900;color:var(--accent)">R</b>i<b style="font-weight:900;color:var(--accent)">B</b>o<b style="font-weight:900;color:var(--accent)">C</b>a</em> 매니저</div>
+    <div class="brand"><img class="brand-mark logo" src="assets/riboca-logo.png" alt="리보카 RiBoCa" width="34" height="34" decoding="async">리보카 <em style="font-style:normal;font:700 10px var(--mono);letter-spacing:.08em;color:var(--mute);margin-left:2px;position:relative;top:-1px"><b style="font-weight:900;color:#149BA6">R</b>i<b style="font-weight:900;color:#D8401F">B</b>o<b style="font-weight:900;color:#2F9447">C</b>a</em> 매니저</div>
     <div class="top-acts">
       <button class="ghost" id="reset-btn" style="display:none">초기화</button>
       <button class="ghost" id="logout-btn" style="display:none">로그아웃</button>
@@ -88,6 +113,7 @@ a{text-decoration:none}
   </div>
 
   <div class="login-wrap" id="login-view">
+      <div class="login-logo"><img src="assets/riboca-logo.png" alt="리보카 RiBoCa" width="96" height="96" decoding="async"></div>
     <form class="login-card" id="login-form">
       <h2>매니저 로그인</h2>
       <p>관리자 앱에 등록된 이름과 연락처로 로그인하면 내게 배정된 업무만 볼 수 있어요.</p>

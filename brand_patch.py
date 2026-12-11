@@ -4,18 +4,37 @@
 # build.py 가 mini-apps 원본에서 페이지를 만든 뒤 이 패치를 적용합니다.
 #   - 상호명·설명 문구·슬로건: 마크업(문구)만 교체
 #   - 서비스 메뉴 4종(리보카 Ride / Bounce / Care / Share): 마크업 추가 — 동작은 parts/*.js
-#   - 색·로고·레이아웃은 건드리지 않습니다.
+#   - 로고(assets/riboca-logo.png): 파비콘·apple-touch-icon·로그인 화면·상단 헤더 아이콘
+#   - 색: 확정된 브랜드 팔레트를 CSS 변수로 덮어쓰기(원본 규칙은 그대로 두고 맨 뒤에서 재정의)
+#
+# [브랜드 팔레트]
+#   Aqua Ride   #34CBD6  (진한 톤 #149BA6 / 소형 글자용 #117F89)
+#   Coral Bounce#FD623C  (진한 톤 #D8401F)
+#   Mint Care   #65C17A  (진한 톤 #2F9447)
+#   Charcoal    #55595B
+#   Warm Cream  #F8DEC4
+#   Soft Ivory  #FBECDD
+#
+# 주의: 사용자가 직접 지정한 기능성 테두리는 절대 건드리지 않습니다.
+#   대여 앱  이용현황 #B1383A(붉은) · 대여 가능 목록 #2F8F62(녹색)
+#   공급자   보유제품 #2F8F62(녹색) · 새 제품 등록 #D9383A(붉은)
+#   관리자   공급자 #D9383A(붉은) · 수요자 #2F8F62(녹색) · 매니저 #E5D200(노란 형광)
 
 TAGLINE = '아이 탈것·놀이기구 케어 렌탈'
 SLOGAN = '타고, 뛰고, 깨끗하게. 리보카'
 
+LOGO = 'assets/riboca-logo.png'
 
-def wordmark(accent='--mint-dk'):
-    """`RiBoCa` — 대문자 R·B·C 를 브랜드 색으로 강조한 워드마크."""
-    b = f'<b style="font-weight:900;color:var({accent})">%s</b>'
+# 대문자 R·B·C 를 각각 Aqua · Coral · Mint 로 강조한 워드마크
+W = (('R', '#149BA6'), ('i', None), ('B', '#D8401F'), ('o', None), ('C', '#2F9447'), ('a', None))
+
+
+def wordmark(*_ignored):
+    """`RiBoCa` — R=아쿠아, B=코랄, C=민트로 강조한 워드마크."""
+    body = ''.join(f'<b style="font-weight:900;color:{c}">{ch}</b>' if c else ch for ch, c in W)
     return ('<em style="font-style:normal;font:700 10px var(--mono);letter-spacing:.08em;'
             'color:var(--mute);margin-left:2px;position:relative;top:-1px">'
-            + b % 'R' + 'i' + b % 'B' + 'o' + b % 'C' + 'a</em>')
+            + body + '</em>')
 
 
 def brand_block(name, accent='--mint-dk'):
@@ -30,6 +49,176 @@ def _rep(text, old, new, count=0):
     n = text.count(old)
     assert n >= 1, f'패치 대상 문자열을 찾지 못했습니다: {old[:70]}'
     return text.replace(old, new, count if count else -1)
+
+
+def logo_img(size, cls=''):
+    c = f' class="{cls}"' if cls else ''
+    return (f'<img{c} src="{LOGO}" alt="리보카 RiBoCa" width="{size}" height="{size}" '
+            'decoding="async">')
+
+
+# ── 1. 파비콘 · apple-touch-icon ─────────────────────────────────────────────
+LOGO_HEAD = (
+    f'<link rel="icon" type="image/png" sizes="512x512" href="{LOGO}">\n'
+    f'<link rel="shortcut icon" href="{LOGO}">\n'
+    f'<link rel="apple-touch-icon" sizes="180x180" href="{LOGO}">\n'
+    '<meta name="theme-color" content="#FBECDD">\n'
+)
+
+# ── 2. 상단 헤더: 브랜드 텍스트 왼쪽의 작은 정사각 로고(34~36px) ──────────────
+HEADER_SVG = '''        <span class="brand-mark">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"><path d="M3.6 12.6 11.4 4.8h7.8v7.8l-7.8 7.8z"/><circle cx="15.6" cy="8.4" r="1.3"/></svg>
+        </span>'''
+HEADER_SVG_NEW = '        <span class="brand-mark logo">' + logo_img(36) + '</span>'
+
+# ── 3. 로그인 화면 상단 로고(88~110px) ──────────────────────────────────────
+LOGIN_LOGO = f'<div class="login-logo">{logo_img(96)}</div>'
+
+LOGIN_ANCHORS = ('<div class="login-wrap">', '<div class="login-wrap" id="login-view">')
+
+# ── 4. 페이지별 색 덮어쓰기 ─────────────────────────────────────────────────
+BASE_ROOT = '''  color-scheme:light;
+  --paper:#FBECDD;--card:#FFFFFF;--ink:#3B4042;--mute:#55595B;--line:#EFDBC7;
+  --mint:#34CBD6;--mint-dk:#149BA6;--mint-bg:#E3F7F9;
+  --coral:#FD623C;--coral-dk:#D8401F;--coral-bg:#FFEAE3;
+  --butter:#F7CE7A;--butter-bg:#FDF4E1;--sky:#8FB6DE;--sky-bg:#EBF2FB;
+  --care:#65C17A;--care-dk:#2F9447;--care-bg:#EAF6EC;
+  --cream:#F8DEC4;--ivory:#FBECDD;--charcoal:#55595B;'''
+
+LOGO_CSS = '''.brand-mark.logo{width:36px;height:36px;border-radius:11px;background:#fff;box-shadow:0 4px 10px rgba(85,89,91,.16);overflow:hidden;display:block;flex:none}
+.brand-mark.logo img{width:100%;height:100%;display:block;object-fit:cover}
+.login-logo{margin-bottom:-2px}
+.login-logo img{width:96px;height:96px;border-radius:24px;background:#fff;box-shadow:0 12px 26px rgba(85,89,91,.18);display:block}
+.login-wrap{min-height:0;overflow-y:auto}'''
+
+# 대여 앱(index) — 주 색은 리보카 Ride 아쿠아
+CSS_INDEX = '''/* ===== 리보카 RiBoCa 브랜드 ===== */
+:root{
+''' + BASE_ROOT + '''
+}
+body{background:#F1DFCB}
+.app{background-image:
+  radial-gradient(120% 62% at 6% -8%,#FFF7EC 0%,rgba(255,247,236,0) 62%),
+  radial-gradient(90% 50% at 104% 0%,#F8DEC4 0%,rgba(248,222,196,0) 56%),
+  radial-gradient(rgba(85,89,91,.035) .5px,rgba(0,0,0,0) .6px),
+  radial-gradient(rgba(85,89,91,.02) .5px,rgba(0,0,0,0) .6px);
+  background-size:auto,auto,6px 6px,13px 13px;background-position:0 0,0 0,0 0,4px 7px}
+.sticky-cta{background:rgba(251,236,221,.94)}
+
+/* 로고 */
+''' + LOGO_CSS + '''
+.brand-mark{background:var(--mint-dk);box-shadow:0 4px 10px rgba(20,155,166,.22)}
+.btn-primary,.login-btn,.cta{box-shadow:0 8px 18px rgba(20,155,166,.26)}
+.cta.coral{background:var(--coral-dk);box-shadow:0 10px 22px rgba(216,64,31,.22)}
+#scr-wash .cta.coral{background:var(--care-dk);box-shadow:0 10px 22px rgba(47,148,71,.24)}
+
+/* 서비스 라인: Ride 아쿠아 · Bounce 코랄 · Care 민트 · Share 아쿠아/민트 */
+#ask-line .pill{background:#fff;border-color:var(--line)}
+#ask-line .pill[data-line="전체"]{--pl:#34CBD6;--pl-dk:#117F89;--pl-bg:#E3F7F9}
+#ask-line .pill[data-line="리보카 Ride"]{--pl:#34CBD6;--pl-dk:#117F89;--pl-bg:#E3F7F9}
+#ask-line .pill[data-line="리보카 Bounce"]{--pl:#FD623C;--pl-dk:#B93B18;--pl-bg:#FFEAE3}
+#ask-line .pill[data-line="리보카 Care"]{--pl:#65C17A;--pl-dk:#2A7C3D;--pl-bg:#EAF6EC}
+#ask-line .pill[data-line="리보카 Share"]{--pl:#34CBD6;--pl-dk:#2A7C3D;--pl-bg:#E4F7F0}
+#ask-line .pill b{color:var(--pl-dk)}
+#ask-line .pill.on{background:var(--pl-bg);border-color:var(--pl);color:var(--pl-dk);box-shadow:inset 0 0 0 1px var(--pl)}
+#ask-cat[data-line="리보카 Bounce"] .pill.on{background:var(--coral-bg);border-color:var(--coral);color:#B93B18;box-shadow:inset 0 0 0 1px var(--coral)}
+.ln{font-weight:700;color:#117F89}
+.ln.bounce{color:var(--coral-dk)}
+
+/* 리보카 Care = 민트 */
+.wash-hero{background:var(--care-bg);border-color:#CDE9D5}
+.wash-hero h2{color:#226B37}
+.wash-hero p{color:#38794A}
+.wash-cta{background:var(--care-bg);border-color:#CDE9D5}
+.wash-cta .wash-ico{background:var(--care-dk)}
+.wash-cta .ws,.wash-cta .wa{color:#2A7038}
+#wash-items .pill.coral.on,#wash-ways .pill.coral.on,#wash-days .pill.coral.on{background:var(--care-bg);border-color:var(--care);color:#2A7C3D;box-shadow:inset 0 0 0 1px var(--care)}
+.caretag,.ph-card{border-color:var(--care)}
+.ct-title,.cs{color:#2A7C3D}
+.grade{background:#2A7C3D}
+.avail{color:#2A7C3D;border-color:var(--care)}
+.chip.on{background:var(--mint-dk)}
+.eyebrow i{background:var(--mint)}'''
+
+# 공급자 앱(supplier) — 리보카 Share: 민트 + 아쿠아
+CSS_SUPPLIER = '''/* ===== 리보카 RiBoCa 브랜드 ===== */
+:root{
+  color-scheme:light;
+  --paper:#FBECDD;--card:#FFFFFF;--ink:#3B4042;--mute:#55595B;--line:#EBDAC6;
+  --mint:#65C17A;--mint-dk:#2F9447;--mint-bg:#EAF6EC;
+  --coral:#FD623C;--coral-dk:#D8401F;--coral-bg:#FFEAE3;
+  --butter:#F7CE7A;--butter-dk:#A9791B;--butter-bg:#FDF4E1;
+  --sky:#8FB6DE;--sky-bg:#EBF2FB;
+  --brand:#34CBD6;--brand-dk:#149BA6;--brand-bg:#E3F7F9;
+  --cream:#F8DEC4;--ivory:#FBECDD;--charcoal:#55595B;
+}
+body{background:#F1DFCB}
+.app{background-image:
+  radial-gradient(110% 55% at 100% -6%,#F8DEC4 0%,rgba(248,222,196,0) 60%),
+  radial-gradient(90% 46% at -6% 4%,#F4E6D6 0%,rgba(244,230,214,0) 58%),
+  radial-gradient(rgba(85,89,91,.035) .5px,rgba(0,0,0,0) .6px),
+  radial-gradient(rgba(85,89,91,.02) .5px,rgba(0,0,0,0) .6px);
+  background-size:auto,auto,6px 6px,13px 13px;background-position:0 0,0 0,0 0,4px 7px}
+
+/* 로고 */
+''' + LOGO_CSS + '''
+/* 리보카 Share = 민트, 주 동작·강조는 아쿠아 */
+.eyebrow{color:var(--brand-dk)}
+.eyebrow i{background:var(--brand)}
+.login-btn,.reg-btn{background:var(--brand-dk);box-shadow:0 8px 18px rgba(20,155,166,.24)}
+.ledger{background:linear-gradient(145deg,#3F4446 0%,#55595B 100%)}
+.ledger::before{background:radial-gradient(circle,rgba(52,203,214,.34) 0%,rgba(52,203,214,0) 72%)}
+.lg-l span{background:var(--brand);color:#0C4A50}
+.lg-amt em{color:var(--cream)}
+.lg-note-row b{color:var(--cream)}
+.tgl.on{background:var(--brand-dk);border-color:var(--brand-dk)}
+.tgl.on .knob{background:var(--cream)}
+.reg-h span{color:var(--mute)}
+.st-ready{color:var(--mint-dk);background:var(--mint-bg);border-color:var(--mint)}
+.ln{font-weight:800;font-size:9.5px;border-radius:5px;padding:1px 5px;background:var(--mint-bg);color:#2A7C3D}
+.ln[data-line="리보카 Bounce"]{background:var(--coral-bg);color:var(--coral-dk)}'''
+
+# 관리자 앱(admin) — 운영 화면: 아쿠아 + 아이보리
+CSS_ADMIN = '''/* ===== 리보카 RiBoCa 브랜드 ===== */
+:root{
+  color-scheme:light;
+  --paper:#FBECDD;--card:#FFFFFF;--ink:#3B4042;--mute:#55595B;--line:#EADBC8;
+  --accent:#149BA6;--accent-bg:#E3F7F9;
+  --warn:#8A7312;--warn-bg:#FDF3DC;
+  --brand:#34CBD6;--brand-dk:#149BA6;--brand-bg:#E3F7F9;
+  --mint:#65C17A;--mint-dk:#2F9447;--mint-bg:#EAF6EC;
+  --coral:#FD623C;--coral-dk:#D8401F;--coral-bg:#FFEAE3;
+  --cream:#F8DEC4;--ivory:#FBECDD;--charcoal:#55595B;
+}
+body{background:#F1DFCB}
+.brand .brand-mark.logo{width:34px;height:34px;border-radius:10px;background:#fff;box-shadow:0 3px 8px rgba(85,89,91,.16);overflow:hidden;display:block;flex:none}
+.brand .brand-mark.logo img{width:100%;height:100%;display:block;object-fit:cover}
+.kpi.acc b{color:var(--brand-dk)}
+.pickle-box{border-color:var(--brand)}
+.tab.on,.gbtn.on,.asg.on{background:var(--charcoal);border-color:var(--charcoal)}'''
+
+# 매니저 앱(manager) — 운영 화면: 아쿠아 + 아이보리
+CSS_MANAGER = '''/* ===== 리보카 RiBoCa 브랜드 ===== */
+:root{
+  color-scheme:light;
+  --paper:#FBECDD;--card:#FFFFFF;--ink:#3B4042;--mute:#55595B;--line:#EADBC8;
+  --accent:#149BA6;--accent-bg:#E3F7F9;
+  --warn:#8A7312;--warn-bg:#FDF3DC;
+  --brand:#34CBD6;--brand-dk:#149BA6;--brand-bg:#E3F7F9;
+  --mint:#65C17A;--mint-dk:#2F9447;--mint-bg:#EAF6EC;
+  --coral:#FD623C;--coral-dk:#D8401F;--coral-bg:#FFEAE3;
+  --cream:#F8DEC4;--ivory:#FBECDD;--charcoal:#55595B;
+}
+body{background:#F1DFCB}
+.app{box-shadow:0 0 32px rgba(85,89,91,.08)}
+.brand .brand-mark.logo{width:34px;height:34px;border-radius:10px;background:#fff;box-shadow:0 3px 8px rgba(85,89,91,.16);overflow:hidden;display:block;flex:none}
+.brand .brand-mark.logo img{width:100%;height:100%;display:block;object-fit:cover}
+.act{background:var(--brand-dk)}
+.login-btn{background:var(--brand-dk);box-shadow:0 8px 18px rgba(20,155,166,.22)}
+.kpi.acc b{color:var(--brand-dk)}'''
+
+BRAND_CSS = {'index.html': CSS_INDEX, 'supplier.html': CSS_SUPPLIER,
+             'admin.html': CSS_ADMIN, 'manager.html': CSS_MANAGER}
 
 
 PATCH = {
@@ -147,18 +336,51 @@ PATCH = {
         ('<title>유모차·카시트 관리자</title>',
          f'<title>리보카 RiBoCa 관리자 · {TAGLINE}</title>'),
         ('<div class="brand"><span class="brand-dot"></span>유모차·카시트 관리자</div>',
-         f'<div class="brand"><span class="brand-dot"></span>리보카 {wordmark("--accent")} 관리자</div>'),
+         f'<div class="brand">{logo_img(34, "brand-mark logo")}리보카 {wordmark()} 관리자</div>'),
     ],
     'manager.html': [
         ('<title>유모차·카시트 매니저</title>',
          f'<title>리보카 RiBoCa 매니저 · {TAGLINE}</title>'),
         ('<div class="brand"><span class="brand-dot"></span>유모차·카시트 매니저</div>',
-         f'<div class="brand"><span class="brand-dot"></span>리보카 {wordmark("--accent")} 매니저</div>'),
+         f'<div class="brand">{logo_img(34, "brand-mark logo")}리보카 {wordmark()} 매니저</div>'),
     ],
 }
 
 
+def add_logo_head(text):
+    anchor = '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
+    assert anchor in text, 'viewport meta 를 찾지 못했습니다'
+    return text.replace(anchor, anchor + '\n' + LOGO_HEAD, 1)
+
+
+def add_header_logo(page, text):
+    if page == 'index.html':
+        text = _rep(text, HEADER_SVG, HEADER_SVG_NEW)
+    elif page == 'supplier.html':
+        text = _rep(text, '<span class="brand-mark">₩</span>',
+                    '<span class="brand-mark logo">' + logo_img(36) + '</span>')
+    return text
+
+
+def add_login_logo(text):
+    for anchor in LOGIN_ANCHORS:
+        if anchor in text:
+            return text.replace(anchor, anchor + '\n      ' + LOGIN_LOGO, 1)
+    return text
+
+
+def add_brand_css(page, text):
+    css = BRAND_CSS[page]
+    anchor = '</style>\n</head>'
+    assert anchor in text, '스타일 블록 끝을 찾지 못했습니다'
+    block = '</style>\n<style id="riboca-brand">\n' + css + '\n</style>\n</head>'
+    return text.replace(anchor, block, 1)
+
+
 def apply(page, text):
+    text = add_logo_head(text)
     for old, new in PATCH.get(page, []):
         text = _rep(text, old, new)
-    return text
+    text = add_header_logo(page, text)
+    text = add_login_logo(text)
+    return add_brand_css(page, text)

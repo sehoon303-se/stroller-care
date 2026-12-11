@@ -10,8 +10,10 @@ const BOUNCE_CATS = ['바운서', '점퍼루', '쏘서'];
 const RIDE_CATS = ['전체', '유모차', '카시트', '유아차', '유아 전동차', '웨건', '붕붕카', '아기식탁의자', '신생아침대'];
 const LINES = [{ id: '전체', name: '전체', sub: '모든 서비스' }, { id: '리보카 Ride', name: '리보카 Ride', sub: '타는 것' }, { id: '리보카 Bounce', name: '리보카 Bounce', sub: '흔들고 뛰는 것' }, { id: '리보카 Care', name: '리보카 Care', sub: '세척만 맡기기' }, { id: '리보카 Share', name: '리보카 Share', sub: '맡기고 수익 받기 ↗' }];
 const LINE_OF = cat => (BOUNCE_CATS.indexOf(cat) >= 0 ? '리보카 Bounce' : '리보카 Ride');
+/* 목록·상세에서 서비스 라인 이름을 브랜드 색(Ride 아쿠아 · Bounce 코랄)으로 */
+const lineTag = cat => { const ln = LINE_OF(cat); return `<span class="ln${ln === '리보카 Bounce' ? ' bounce' : ''}">${ln}</span>`; };
 const TYPES = ['전체', '휴대용', '절충형', '디럭스', '쌍둥이', '카시트'];
-const TONE = { 휴대용: ['#B1383A', '#F3E7E7'], 절충형: ['#5E86B5', '#EBF2FB'], 디럭스: ['#8E2B2D', '#F5E8E8'], 쌍둥이: ['#B9892F', '#FDF4E1'], 카시트: ['#846D6E', '#E9D9DA'], 유아차: ['#8A6A3C', '#F7F0E4'], 아기식탁의자: ['#7A6E8E', '#F1EEF7'], 신생아침대: ['#5E7F86', '#EAF2F3'], '유아 전동차': ['#B1383A', '#F5E8E8'], '웨건': ['#5E7F86', '#EAF2F3'], '붕붕카': ['#B9892F', '#FDF4E1'], '바운서': ['#7A6E8E', '#F1EEF7'], '점퍼루': ['#8A6A3C', '#F7F0E4'], '쏘서': ['#5E86B5', '#EBF2FB'] };
+const TONE = { 휴대용: ['#149BA6', '#E3F7F9'], 절충형: ['#5E86B5', '#EBF2FB'], 디럭스: ['#117F89', '#DFF3F5'], 쌍둥이: ['#B9892F', '#FDF4E1'], 카시트: ['#55595B', '#F1E7DC'], 유아차: ['#8A6A3C', '#F7F0E4'], 아기식탁의자: ['#7A6E8E', '#F1EEF7'], 신생아침대: ['#5E7F86', '#EAF2F3'], '유아 전동차': ['#D8401F', '#FFEAE3'], '웨건': ['#5E7F86', '#EAF2F3'], '붕붕카': ['#B9892F', '#FDF4E1'], '바운서': ['#D8401F', '#FFEAE3'], '점퍼루': ['#B94E2E', '#FFEFE9'], '쏘서': ['#C9542F', '#FFEDE6'] };
 const DEPOSIT = { 휴대용: 50000, 절충형: 80000, 디럭스: 120000, 쌍둥이: 120000, 카시트: 80000, 유아차: 100000, 아기식탁의자: 60000, 신생아침대: 80000, '유아 전동차': 150000, '웨건': 100000, '붕붕카': 30000, '바운서': 30000, '점퍼루': 30000, '쏘서': 30000 };
 const INSPECT = ['프레임·바디 휨·균열 없음', '바퀴·ISOFIX 고정 정상', '브레이크·잠금 작동', '안전벨트·버클 정상', '캐노피·시트 손상 없음', '접이·각도 조절 정상'];
 const PLANS = [{ x: 1, d: 2, o: 0 }, { d: 7, o: 0 }, { d: 15, o: 5 }, { d: 30, o: 10, ext: 1 }];
@@ -43,8 +45,8 @@ const saveAuth = () => { try { if (auth) localStorage.setItem(AUTH_KEY, JSON.str
 /* 결제수단은 이 기기에만 저장(데모) */
 const METHODS_DEFAULT = [
   { name: '신용카드 ••42', note: '대여료·케어비 자동결제 · 보증금 한도 보류', mark: 'CARD', bg: '#2B2723' },
-  { name: '체크카드 ••07', note: '보증금은 결제 후 환불 방식', mark: 'CHK', bg: '#B1383A' },
-  { name: '간편결제', note: '등록한 간편결제 계정으로 자동결제', mark: 'PAY', bg: '#BE5640' }
+  { name: '체크카드 ••07', note: '보증금은 결제 후 환불 방식', mark: 'CHK', bg: '#149BA6' },
+  { name: '간편결제', note: '등록한 간편결제 계정으로 자동결제', mark: 'PAY', bg: '#FD623C' }
 ];
 let methods = METHODS_DEFAULT.slice(), selPay = 0;
 try {
@@ -60,7 +62,7 @@ const washTag = () => 'wash:' + washDraft;
 
 const isFav = id => { try { return localStorage.getItem('fav:' + id) === '1'; } catch (e) { return false; } };
 const setFav = (id, on) => { try { on ? localStorage.setItem('fav:' + id, '1') : localStorage.removeItem('fav:' + id); } catch (e) { } };
-const heartSvg = on => `<svg width="18" height="18" viewBox="0 0 24 24" fill="${on ? '#EE8B72' : 'none'}" stroke="${on ? '#EE8B72' : '#9C9286'}" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20.3 4.6 13a4.6 4.6 0 0 1 6.5-6.5l.9.9.9-.9A4.6 4.6 0 0 1 19.4 13z"/></svg>`;
+const heartSvg = on => `<svg width="18" height="18" viewBox="0 0 24 24" fill="${on ? '#FD623C' : 'none'}" stroke="${on ? '#FD623C' : '#9C9286'}" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20.3 4.6 13a4.6 4.6 0 0 1 6.5-6.5l.9.9.9-.9A4.6 4.6 0 0 1 19.4 13z"/></svg>`;
 
 function iconSvg(cat, tint, w = 56, h = 46) {
   if (cat === '카시트') return `<svg width="${w}" height="${h}" viewBox="0 0 120 100"><path d="M36 16c0-4 4-6 10-6h26c8 0 14 6 14 14v32l12 18c2 4 0 10-6 10H36c-8 0-12-6-12-14V44c0-16 12-28 12-28z" fill="${tint}"/><path d="M44 26h28v26H44z" fill="#fff" opacity=".45"/><path d="M38 66h46" stroke="#2B2723" stroke-width="5" stroke-linecap="round"/></svg>`;
@@ -114,6 +116,7 @@ function renderHome() {
   $('ask-line').innerHTML = LINES.map(l => `<button class="pill ${line === l.id ? 'on' : ''}" style="min-height:48px;font-size:12px;padding:6px 3px${l.id === '전체' ? ';grid-column:1/-1' : ''}" data-line="${l.id}"><b style="font-weight:700">${l.name}</b><span>${l.sub}</span></button>`).join('');
   const chipCats = line === '리보카 Bounce' ? ['전체'].concat(BOUNCE_CATS) : RIDE_CATS;
   if (chipCats.indexOf(askCat) < 0) askCat = '전체';
+  $('ask-cat').dataset.line = line;
   $('ask-cat').innerHTML = chipCats.map(c => `<button class="pill ${askCat === c ? 'on' : ''}" style="min-height:44px;font-size:12.5px" data-acat="${c}">${c}</button>`).join('');
   const typeOpts = line === '리보카 Bounce' ? (askCat === '전체' ? ['전체'].concat(BOUNCE_CATS) : ['전체', askCat])
     : askCat === '카시트' ? ['카시트']
@@ -145,7 +148,7 @@ function renderHome() {
           <div class="item-illus" style="background:${tone[1]}">${ph}</div>
           <div class="item-main">
             <div class="item-name">${esc(it.brand)} ${esc(it.model)}</div>
-            <div class="item-meta">${LINE_OF(it.cat)} · ${esc(it.cat)}${it.type && it.type !== it.cat ? ' · ' + esc(it.type) : ''} · ${it.year ? it.year + '년식' : '연식 미상'}</div>
+            <div class="item-meta">${lineTag(it.cat)} · ${esc(it.cat)}${it.type && it.type !== it.cat ? ' · ' + esc(it.type) : ''} · ${it.year ? it.year + '년식' : '연식 미상'}</div>
             <div class="tag-badge">케어 인증 ${esc(it.grade)}등급 · ${esc(it.washed || today())} 세척</div>
             <div class="item-price"><b>${won(est)}</b><span>${curPlan.x ? '급행 ' + curDays + '일' : ' ' + curDays + '일 대여료'}</span></div>
           </div>
@@ -186,9 +189,9 @@ function renderHome() {
     });
     S.washOrders.slice(-1).forEach(w => {
       const phs = w.photos || [];
-      myHtml += `<div class="card-box" style="background:var(--coral-bg);border:1px dashed #F2C7BB;box-shadow:none">
-        <div class="row"><b style="color:var(--coral-dk)">단독 세척 예약 · ${esc(w.itemLabel)}</b><span style="font-size:12px;font-weight:700;color:var(--coral-dk);white-space:nowrap">${esc(w.day)} 수거</span></div>
-        <div style="font-size:12px;color:var(--coral-dk)">${esc(w.wayLabel)} · 세척 후 ${won(w.total)} 자동결제</div>
+      myHtml += `<div class="card-box" style="background:var(--care-bg);border:1px dashed #BFE3C9;box-shadow:none">
+        <div class="row"><b style="color:var(--care-dk)">리보카 Care · ${esc(w.itemLabel)} 세척</b><span style="font-size:12px;font-weight:700;color:var(--care-dk);white-space:nowrap">${esc(w.day)} 수거</span></div>
+        <div style="font-size:12px;color:var(--care-dk)">${esc(w.wayLabel)} · 세척 후 ${won(w.total)} 자동결제</div>
         ${phs.length ? `<div class="ph-strip" style="margin-top:2px">${phs.map(u => `<img src="${esc(u)}" alt="">`).join('')}</div>` : ''}
       </div>`;
     });
@@ -207,12 +210,12 @@ function renderDetail() {
   $('det-illus').innerHTML = it.photos && it.photos.length
     ? `<img src="${esc(it.photos[0])}" alt="" style="width:100%;height:100%;object-fit:cover">`
     : iconSvg(it.cat, tone[0], 156, 128);
-  $('det-sub').textContent = `${LINE_OF(it.cat)} · ${it.cat}${it.type && it.type !== it.cat ? ' · ' + it.type : ''} · ${it.year ? it.year + '년식' : '연식 미상'}`;
+  $('det-sub').innerHTML = `${lineTag(it.cat)} · ${esc(it.cat)}${it.type && it.type !== it.cat ? ' · ' + esc(it.type) : ''} · ${it.year ? it.year + '년식' : '연식 미상'}`;
   $('det-title').textContent = `${it.brand} ${it.model}`;
   $('det-price').innerHTML = `<b>하루 ${won(it.day)}</b><span>· 케어센터 인증</span>`;
   $('det-grade').textContent = (it.grade || 'A') + '등급';
   $('det-fav').innerHTML = heartSvg(isFav(it.id));
-  $('det-checks').innerHTML = INSPECT.map(c => `<div class="ck-i"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#B1383A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>${c}</div>`).join('');
+  $('det-checks').innerHTML = INSPECT.map(c => `<div class="ck-i"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2F9447" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>${c}</div>`).join('');
   $('det-washed').textContent = `${it.washed || today()} 마지막 케어 완료 · 케어센터 검수 통과`;
   $('det-plans').innerHTML = PLANS.map((p, i) => `<button class="pill ${p.x ? 'x' : ''} ${i === detPlan ? 'on' : ''}" data-dplan="${i}">${plabel(p)}<span>${psub(p)}</span></button>`).join('');
   const xd = $('det-xdays');
@@ -494,7 +497,7 @@ $('demo-login-btn').addEventListener('click', () => { doLogin('정세훈', '010-
 $('q-search').addEventListener('input', e => { query = e.target.value; renderHome(); });
 $('pay-add-form').addEventListener('submit', e => {
   e.preventDefault(); const name = $('pay-new-name').value.trim(); if (!name) return;
-  methods.push({ name: name, note: '등록된 자동결제 수단', mark: 'NEW', bg: '#B1383A' }); selPay = methods.length - 1;
+  methods.push({ name: name, note: '등록된 자동결제 수단', mark: 'NEW', bg: '#149BA6' }); selPay = methods.length - 1;
   $('pay-new-name').value = ''; $('pay-add-form').style.display = 'none'; savePay(); renderPay(); toast('새 결제수단을 등록했어요.');
 });
 

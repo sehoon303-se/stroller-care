@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" type="image/png" sizes="512x512" href="assets/riboca-logo.png">
+<link rel="shortcut icon" href="assets/riboca-logo.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/riboca-logo.png">
+<meta name="theme-color" content="#FBECDD">
+
 <title>리보카 RiBoCa 관리자 · 아이 탈것·놀이기구 케어 렌탈</title>
 <style>
 :root{
@@ -129,11 +134,30 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;z-index:70;transition:transform .25s ease;pointer-events:none}
 .toast.on{transform:translateX(-50%) translateY(0)}
 </style>
+<style id="riboca-brand">
+/* ===== 리보카 RiBoCa 브랜드 ===== */
+:root{
+  color-scheme:light;
+  --paper:#FBECDD;--card:#FFFFFF;--ink:#3B4042;--mute:#55595B;--line:#EADBC8;
+  --accent:#149BA6;--accent-bg:#E3F7F9;
+  --warn:#8A7312;--warn-bg:#FDF3DC;
+  --brand:#34CBD6;--brand-dk:#149BA6;--brand-bg:#E3F7F9;
+  --mint:#65C17A;--mint-dk:#2F9447;--mint-bg:#EAF6EC;
+  --coral:#FD623C;--coral-dk:#D8401F;--coral-bg:#FFEAE3;
+  --cream:#F8DEC4;--ivory:#FBECDD;--charcoal:#55595B;
+}
+body{background:#F1DFCB}
+.brand .brand-mark.logo{width:34px;height:34px;border-radius:10px;background:#fff;box-shadow:0 3px 8px rgba(85,89,91,.16);overflow:hidden;display:block;flex:none}
+.brand .brand-mark.logo img{width:100%;height:100%;display:block;object-fit:cover}
+.kpi.acc b{color:var(--brand-dk)}
+.pickle-box{border-color:var(--brand)}
+.tab.on,.gbtn.on,.asg.on{background:var(--charcoal);border-color:var(--charcoal)}
+</style>
 </head>
 <body>
 <div class="app">
   <div class="topbar">
-    <div class="brand"><span class="brand-dot"></span>리보카 <em style="font-style:normal;font:700 10px var(--mono);letter-spacing:.08em;color:var(--mute);margin-left:2px;position:relative;top:-1px"><b style="font-weight:900;color:var(--accent)">R</b>i<b style="font-weight:900;color:var(--accent)">B</b>o<b style="font-weight:900;color:var(--accent)">C</b>a</em> 관리자</div>
+    <div class="brand"><img class="brand-mark logo" src="assets/riboca-logo.png" alt="리보카 RiBoCa" width="34" height="34" decoding="async">리보카 <em style="font-style:normal;font:700 10px var(--mono);letter-spacing:.08em;color:var(--mute);margin-left:2px;position:relative;top:-1px"><b style="font-weight:900;color:#149BA6">R</b>i<b style="font-weight:900;color:#D8401F">B</b>o<b style="font-weight:900;color:#2F9447">C</b>a</em> 관리자</div>
     <div style="display:flex;align-items:center;gap:6px">
       <button class="ghost" style="background:var(--accent-bg);border-color:var(--accent);color:var(--accent)" data-autoassign="1">피클 자동 배정</button>
       <button class="ghost" id="reset-btn">초기화</button>

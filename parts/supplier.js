@@ -122,7 +122,7 @@ function render() {
         <div class="pthumb" style="background:${phs.length ? '#F3EDE3' : ill.bg}">${phs.length ? `<img src="${esc(phs[0])}" alt="">` : ill.inner}</div>
         <div class="pinfo">
           <div class="pname">${esc(m.brand)} ${esc(m.model)}</div>
-          <div class="pmeta"><span style="font-size:9.5px;font-weight:800;color:var(--mint-dk);background:var(--mint-bg);border-radius:5px;padding:1px 5px">${LINE_OF(m.cat)}</span> ${esc(m.cat)}${m.type && m.type !== m.cat ? ' · ' + esc(m.type) : ''} · <b>${num(m.day)}원</b>/일</div>
+          <div class="pmeta"><span class="ln" data-line="${LINE_OF(m.cat)}">${LINE_OF(m.cat)}</span> ${esc(m.cat)}${m.type && m.type !== m.cat ? ' · ' + esc(m.type) : ''} · <b>${num(m.day)}원</b>/일</div>
           <div class="prow">
             ${canToggle ? `<button class="tgl ${m.status === 'rented' ? 'on' : ''}" data-toggle="${m.id}"><span class="knob"></span>${m.status === 'rented' ? '대여 중' : '대여 가능'}</button>` : `<span class="stamp ${stc}">${ST_TXT[m.status] || m.status}</span>`}
             <button class="mini ${phs.length ? 'have' : ''}" data-photo="${m.id}">${phs.length ? '사진 ' + phs.length : '사진 추가'}</button>
@@ -209,7 +209,11 @@ $('l-day').addEventListener('input', e => {
   $('l-est-val').textContent = won(v * 15 * 0.5);
 });
 /* 품목을 바꾸면 종류 선택지와 서비스 라인 표시를 바꿔 줍니다 */
-function syncLine() { const el = $('l-line'); if (el) { const cat = $('l-cat').value, ln = LINE_OF(cat); el.textContent = `${ln} · ${ln === '리보카 Bounce' ? '흔들고 뛰는 것' : '타는 것'}`; } }
+/* 서비스 라인 표시: Ride 아쿠아 · Bounce 코랄 색으로 바꿔 줍니다 */
+function syncLine() { const el = $('l-line'); if (!el) return; const cat = $('l-cat').value, ln = LINE_OF(cat);
+  el.textContent = `${ln} · ${ln === '리보카 Bounce' ? '흔들고 뛰는 것' : '타는 것'}`; el.dataset.line = ln;
+  const c = ln === '리보카 Bounce' ? ['#FFEAE3', '#FD623C', '#B93B18'] : ['#E3F7F9', '#34CBD6', '#117F89'];
+  el.style.background = c[0]; el.style.borderColor = c[1]; el.style.color = c[2]; }
 $('l-cat').addEventListener('change', e => {
   const cat = e.target.value;
   const map = { '유모차': ['휴대용', '절충형', '디럭스', '쌍둥이'], '카시트': ['카시트'], '유아차': ['유아차'], '유아 전동차': ['유아 전동차'], '웨건': ['웨건'], '붕붕카': ['붕붕카'], '아기식탁의자': ['아기식탁의자'], '신생아침대': ['신생아침대'], '바운서': ['바운서'], '점퍼루': ['점퍼루'], '쏘서': ['쏘서'] };
