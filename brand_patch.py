@@ -21,7 +21,7 @@ def wordmark(accent='--mint-dk'):
 def brand_block(name, accent='--mint-dk'):
     """상호(`리보카 …RiBoCa`) + 설명 문구를 항상 함께 두는 헤더 블록."""
     return ('<span class="brand-name" style="display:flex;flex-direction:column;line-height:1.16">'
-            f'{name} {wordmark(accent)}'
+            f'<span>{name} {wordmark(accent)}</span>'
             '<span style="font:600 9.5px Pretendard,sans-serif;color:var(--mute);letter-spacing:-.005em">'
             f'{TAGLINE}</span></span>')
 
