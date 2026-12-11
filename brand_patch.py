@@ -134,6 +134,8 @@ body{background:#F1DFCB}
 .wash-cta .ws,.wash-cta .wa{color:#2A7038}
 #wash-items .pill.coral.on,#wash-ways .pill.coral.on,#wash-days .pill.coral.on{background:var(--care-bg);border-color:var(--care);color:#2A7C3D;box-shadow:inset 0 0 0 1px var(--care)}
 .caretag,.ph-card{border-color:var(--care)}
+.tag-badge{color:#2A7C3D;background:var(--care-bg);border-color:var(--care)}
+#scr-wash .sec-t span{color:#2A7C3D;font-weight:700;font-size:12px}
 .ct-title,.cs{color:#2A7C3D}
 .grade{background:#2A7C3D}
 .avail{color:#2A7C3D;border-color:var(--care)}
