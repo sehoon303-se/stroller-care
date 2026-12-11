@@ -322,3 +322,85 @@ select
   (select count(*) from public.managers)     as managers,
   (select count(*) from public.pickle_plan)  as pickle_plan,
   (select count(*) from pg_publication_tables where pubname='supabase_realtime' and schemaname='public') as realtime_tables;
+
+-- ---------------------------------------------------------------------
+-- 15) 수요 테스트(interest.html) — 관심 클릭 기록 테이블 (insert만 허용)
+--   홈페이지는 공개(anon) 키로 INSERT만 하고, SELECT는 막아 둡니다.
+--   집계는 관리자 확인 번호를 받는 SECURITY DEFINER 함수 interest_stats(p, include_test)로만 봅니다.
+-- ---------------------------------------------------------------------
+create table if not exists public.interest_clicks (
+  id uuid primary key default gen_random_uuid(),
+  item text not null,
+  period text,
+  area text,
+  contact text,
+  source text,
+  is_test boolean not null default false,
+  created_at timestamptz not null default now()
+);
+create index if not exists interest_clicks_created_at_idx on public.interest_clicks (created_at desc);
+create index if not exists interest_clicks_item_idx on public.interest_clicks (item);
+
+alter table public.interest_clicks enable row level security;
+
+drop policy if exists interest_clicks_insert_only on public.interest_clicks;
+create policy interest_clicks_insert_only on public.interest_clicks
+  for insert to anon, authenticated with check (true);   -- select/update/delete 정책 없음 = 공개 키로 못 읽음
+
+grant insert on public.interest_clicks to anon, authenticated;
+revoke truncate, references, trigger on public.interest_clicks from anon, authenticated;
+
+-- 관리자 확인 번호는 해시로만 보관하는 비공개 설정 테이블(정책 없음 → anon 접근 불가)
+create table if not exists public.app_config (
+  key text primary key,
+  value text not null,
+  updated_at timestamptz not null default now()
+);
+alter table public.app_config enable row level security;
+revoke all on public.app_config from anon, authenticated;
+
+insert into public.app_config (key, value)
+values ('interest_admin_pin', extensions.crypt('1212', extensions.gen_salt('bf')))
+on conflict (key) do update set value = excluded.value, updated_at = now();
+--   번호를 바꾸려면: update public.app_config set value = extensions.crypt('새번호', extensions.gen_salt('bf')) where key='interest_admin_pin';
+
+create or replace function public.interest_stats(p text, p_include_test boolean default false)
+returns jsonb language plpgsql security definer set search_path = public, extensions
+as $fn$
+declare
+  ok boolean := false;
+  res jsonb;
+begin
+  select (value = extensions.crypt(coalesce(p, ''), value)) into ok
+    from public.app_config where key = 'interest_admin_pin';
+  if not coalesce(ok, false) then return jsonb_build_object('ok', false, 'error', 'pin'); end if;
+
+  select jsonb_build_object(
+    'ok', true,
+    'include_test', p_include_test,
+    'total', (select count(*) from public.interest_clicks),
+    'total_real', (select count(*) from public.interest_clicks where not is_test),
+    'total_test', (select count(*) from public.interest_clicks where is_test),
+    'items', coalesce((select jsonb_agg(jsonb_build_object('k', item, 'n', n) order by n desc, item) from (
+        select item, count(*)::int as n from public.interest_clicks where (p_include_test or not is_test) group by item) t), '[]'::jsonb),
+    'periods', coalesce((select jsonb_agg(jsonb_build_object('k', k, 'n', n) order by n desc, k) from (
+        select coalesce(period, '미입력') as k, count(*)::int as n from public.interest_clicks where (p_include_test or not is_test) group by 1) t), '[]'::jsonb),
+    'areas', coalesce((select jsonb_agg(jsonb_build_object('k', k, 'n', n) order by n desc, k) from (
+        select coalesce(nullif(area, ''), '미입력') as k, count(*)::int as n from public.interest_clicks where (p_include_test or not is_test) group by 1) t), '[]'::jsonb),
+    'sources', coalesce((select jsonb_agg(jsonb_build_object('k', k, 'n', n) order by n desc, k) from (
+        select coalesce(nullif(source, ''), '직접') as k, count(*)::int as n from public.interest_clicks group by 1) t), '[]'::jsonb),
+    'recent', coalesce((select jsonb_agg(to_jsonb(r) order by r.created_at desc) from (
+        select item, coalesce(period, '') as period, coalesce(area, '') as area,
+               case when coalesce(contact, '') = '' then null
+                    else '****' || right(regexp_replace(contact, '\s', '', 'g'), 4) end as contact,
+               coalesce(source, '') as source, is_test, created_at
+          from public.interest_clicks order by created_at desc limit 20) r), '[]'::jsonb)
+  ) into res;
+  return res;
+end;
+$fn$;
+
+revoke all on function public.interest_stats(text, boolean) from public;
+grant execute on function public.interest_stats(text, boolean) to anon, authenticated;
+
+-- 확인: select public.interest_stats('1212') as stats;

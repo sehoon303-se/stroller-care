@@ -197,7 +197,7 @@ const saveOver5 = () => { try { localStorage.setItem('sc-over5', over5 ? '1' : '
 let adminTab = 'work', workFilter = 'all', memFilter = 'all', itemCat = '전체', openId = null, grades = {}, saving = false, booted = false, lastSig = null;
 
 /* 수요 테스트(interest.html) 집계 — anon은 못 읽고, 확인 번호로 RPC(interest_stats)만 엽니다. */
-let demand = null, demandPin = '', demandBusy = false, demandMsg = '';
+let demand = null, demandPin = '', demandBusy = false, demandMsg = '', demandInclude = false;
 try { demandPin = localStorage.getItem('sc-demand-pin') || ''; } catch (e) { }
 
 async function demandLoad(pin) {
@@ -207,7 +207,7 @@ async function demandLoad(pin) {
     const r = await fetch(SC.SB_URL + '/rest/v1/rpc/interest_stats', {
       method: 'POST',
       headers: { apikey: SC.st.key, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ p: pin })
+      body: JSON.stringify({ p: pin, p_include_test: demandInclude })
     });
     const j = await r.json().catch(() => null);
     if (!r.ok) throw new Error((j && j.message) || ('HTTP ' + r.status));
@@ -254,18 +254,21 @@ function demandPanel() {
   }
   const D = demand;
   const recent = D.recent || [];
+  const tag = demandInclude ? '테스트 포함' : '테스트 제외';
   return `<div class="kpi-grid">
       <div class="kpi acc"><span>관심 클릭(실제)</span><b>${num(D.total_real)}건</b></div>
       <div class="kpi"><span>테스트 기록</span><b>${num(D.total_test)}건</b></div>
       <div class="kpi"><span>전체 행</span><b>${num(D.total)}건</b></div>
     </div>
     <div style="display:flex;gap:6px">
-      <button class="ghost" data-demandrefresh="1" style="flex:1;height:34px;font-size:12px">새로고침</button>
-      <button class="ghost" data-demandlock="1" style="flex:1;height:34px;font-size:12px">집계 닫기</button>
+      <button class="pill ${demandInclude ? '' : 'on'}" data-demandtest="0" style="flex:1;height:34px">실제만</button>
+      <button class="pill ${demandInclude ? 'on' : ''}" data-demandtest="1" style="flex:1;height:34px">테스트 포함</button>
+      <button class="ghost" data-demandrefresh="1" style="flex:none;height:34px;font-size:12px">새로고침</button>
+      <button class="ghost" data-demandlock="1" style="flex:none;height:34px;font-size:12px">닫기</button>
     </div>
-    <div class="card" style="gap:2px"><div class="sec-t" style="padding:0 0 4px">품목별 <span>테스트 제외</span></div>${demandBars(D.items, '#149BA6')}</div>
-    <div class="card" style="gap:2px"><div class="sec-t" style="padding:0 0 4px">희망 기간 <span>테스트 제외</span></div>${demandBars(D.periods, '#FD623C')}</div>
-    <div class="card" style="gap:2px"><div class="sec-t" style="padding:0 0 4px">사는 동 <span>테스트 제외</span></div>${demandBars(D.areas, '#65C17A')}</div>
+    <div class="card" style="gap:2px"><div class="sec-t" style="padding:0 0 4px">품목별 <span>${tag}</span></div>${demandBars(D.items, '#149BA6')}</div>
+    <div class="card" style="gap:2px"><div class="sec-t" style="padding:0 0 4px">희망 기간 <span>${tag}</span></div>${demandBars(D.periods, '#FD623C')}</div>
+    <div class="card" style="gap:2px"><div class="sec-t" style="padding:0 0 4px">사는 동 <span>${tag}</span></div>${demandBars(D.areas, '#65C17A')}</div>
     <div class="card" style="gap:2px"><div class="sec-t" style="padding:0 0 4px">유입 경로 <span>전체</span></div>${demandBars(D.sources, '#55595B')}</div>
     <div class="sec-t">최근 20건 <span>연락처는 뒤 4자리만</span></div>
     ${recent.length ? recent.map(r => `<div class="card" style="gap:2px;padding:9px 11px">
@@ -663,6 +666,7 @@ document.addEventListener('click', async e => {
     if (!v) { demandMsg = '확인 번호를 넣어 주세요.'; render(); return; }
     await demandLoad(v); return;
   }
+  if (d.demandtest !== undefined) { demandInclude = d.demandtest === '1'; if (demandPin) await demandLoad(demandPin); else render(); return; }
   if (d.demandrefresh) { if (demandPin) await demandLoad(demandPin); return; }
   if (d.demandlock) { demand = null; demandMsg = ''; render(); return; }
   if (d.icat) { itemCat = d.icat; render(); return; }
