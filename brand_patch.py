@@ -8,7 +8,7 @@
 import re
 
 
-def _rep(text, old, new, count=1):
+def _rep(text, old, new, count=0):
     n = text.count(old)
     assert n >= 1, f'패치 대상 문자열을 찾지 못했습니다: {old[:70]}'
     return text.replace(old, new, count if count else -1)

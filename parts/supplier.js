@@ -122,7 +122,7 @@ function render() {
         <div class="pthumb" style="background:${phs.length ? '#F3EDE3' : ill.bg}">${phs.length ? `<img src="${esc(phs[0])}" alt="">` : ill.inner}</div>
         <div class="pinfo">
           <div class="pname">${esc(m.brand)} ${esc(m.model)}</div>
-          <div class="pmeta"><span style="font-size:9.5px;font-weight:800;color:var(--mint-dk);background:var(--mint-bg);border-radius:5px;padding:1px 5px">${LINE_OF(m.cat)}</span> ${esc(m.cat)} · ${esc(m.type)} · <b>${num(m.day)}원</b>/일</div>
+          <div class="pmeta"><span style="font-size:9.5px;font-weight:800;color:var(--mint-dk);background:var(--mint-bg);border-radius:5px;padding:1px 5px">${LINE_OF(m.cat)}</span> ${esc(m.cat)}${m.type && m.type !== m.cat ? ' · ' + esc(m.type) : ''} · <b>${num(m.day)}원</b>/일</div>
           <div class="prow">
             ${canToggle ? `<button class="tgl ${m.status === 'rented' ? 'on' : ''}" data-toggle="${m.id}"><span class="knob"></span>${m.status === 'rented' ? '대여 중' : '대여 가능'}</button>` : `<span class="stamp ${stc}">${ST_TXT[m.status] || m.status}</span>`}
             <button class="mini ${phs.length ? 'have' : ''}" data-photo="${m.id}">${phs.length ? '사진 ' + phs.length : '사진 추가'}</button>
