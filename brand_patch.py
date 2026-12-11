@@ -106,7 +106,7 @@ PATCH = {
       <h1 class="hello">내 아이 탈것으로<br>매달 정산받는 장부</h1>
       <p class="hello-sub">크는 건 아이가, 관리를 리틀라이드가 — 제품을 등록하면 리틀라이드가 수거·세척·대여를 맡고, 대여료의 50%를 정산해 드려요.</p>'''),
         ('<label class="fld">품목<select id="l-cat"><option>유모차</option><option>카시트</option><option>유아차</option><option>아기식탁의자</option><option>신생아침대</option></select></label>',
-         '''<label class="fld">품목<select id="l-cat"><option>유모차</option><option>카시트</option><option>유아차</option><option>유아 전동차</option><option>웨건</option><option>붕붕카</option><option>아기식탁의자</option><option>신생아침대</option></select></label>
+         '''<label class="fld">품목<select id="l-cat"><option>유모차</option><option>카시트</option><option>유아차</option><option>유아 전동차</option><option>웨건</option><option>붕붕카</option><option>아기식탁의자</option><option>신생아침대</option><option>바운서</option><option>점퍼루</option><option>쏘서</option></select></label>
       <div class="fld full"><span>서비스 라인</span><div id="l-line" style="height:42px;border:1px dashed var(--line);border-radius:12px;padding:0 12px;display:flex;align-items:center;font-weight:700;font-size:13px;background:var(--paper)">Little Ride · 타는 것</div></div>'''),
         ('<div class="ph-hint">유모차는 전체 모습이 보이게, 카시트는 시트와 벨트가 함께 보이게 찍어 둔 사진을 올려 주세요. 이 사진은 케어센터가 검수할 때 함께 보고, 대여자에게 보이는 대표 사진이 돼요.</div>',
          '<div class="ph-hint">제품 전체 모습이 보이게 찍어 둔 사진을 올려 주세요. 리틀라이드가 검수할 때 함께 보고, 대여자에게 보이는 대표 사진이 돼요.</div>'),

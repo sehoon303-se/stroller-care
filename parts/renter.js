@@ -145,7 +145,7 @@ function renderHome() {
           <div class="item-illus" style="background:${tone[1]}">${ph}</div>
           <div class="item-main">
             <div class="item-name">${esc(it.brand)} ${esc(it.model)}</div>
-            <div class="item-meta">${LINE_OF(it.cat)} · ${esc(it.cat)}${it.type && it.type !== it.cat ? ' · ' + esc(it.type) : ''} · ${it.year || '-'}년식</div>
+            <div class="item-meta">${LINE_OF(it.cat)} · ${esc(it.cat)}${it.type && it.type !== it.cat ? ' · ' + esc(it.type) : ''} · ${it.year ? it.year + '년식' : '연식 미상'}</div>
             <div class="tag-badge">케어 인증 ${esc(it.grade)}등급 · ${esc(it.washed || today())} 세척</div>
             <div class="item-price"><b>${won(est)}</b><span>${curPlan.x ? '급행 ' + curDays + '일' : ' ' + curDays + '일 대여료'}</span></div>
           </div>
@@ -207,7 +207,7 @@ function renderDetail() {
   $('det-illus').innerHTML = it.photos && it.photos.length
     ? `<img src="${esc(it.photos[0])}" alt="" style="width:100%;height:100%;object-fit:cover">`
     : iconSvg(it.cat, tone[0], 156, 128);
-  $('det-sub').textContent = `${LINE_OF(it.cat)} · ${it.cat}${it.type && it.type !== it.cat ? ' · ' + it.type : ''} · ${it.year}년식`;
+  $('det-sub').textContent = `${LINE_OF(it.cat)} · ${it.cat}${it.type && it.type !== it.cat ? ' · ' + it.type : ''} · ${it.year ? it.year + '년식' : '연식 미상'}`;
   $('det-title').textContent = `${it.brand} ${it.model}`;
   $('det-price').innerHTML = `<b>하루 ${won(it.day)}</b><span>· 케어센터 인증</span>`;
   $('det-grade').textContent = (it.grade || 'A') + '등급';

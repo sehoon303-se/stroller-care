@@ -67,7 +67,7 @@ function buildTask(it) {
     id: it.id, kind: KIND[it.status] || '업무', status: it.status, cat: it.cat,
     title: `${it.brand} ${it.model} ${KIND[it.status] || ''}`.trim(),
     customer: customer, phone: phone, place: place,
-    detail: `${LINE_OF(it.cat)} · ${it.cat} · ${it.year || ''}년식 · ${num(it.day)}원/일`,
+    detail: `${LINE_OF(it.cat)} · ${it.cat} · ${it.year ? it.year + '년식' : '연식 미상'} · ${num(it.day)}원/일`,
     note: it.note || '',
     checks: CHECKS[it.status] || ['업무 확인'],
     doneIdx: it.staffChecks || [],
