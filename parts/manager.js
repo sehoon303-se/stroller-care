@@ -6,6 +6,10 @@
 const AUTH_KEY = 'stroller-staff-auth-v1';
 const $ = id => document.getElementById(id);
 const esc = SC.esc, won = SC.won, num = SC.num;
+/* 서비스 라인: Little Ride(타는 것) · Little Bounce(흔들고 뛐는 것) */
+const BOUNCE_CATS = ['바운서', '점퍼루', '쏘서'];
+const LINE_OF = cat => (BOUNCE_CATS.indexOf(cat) >= 0 ? 'Little Bounce' : 'Little Ride');
+const LINE_BADGE = (line) => `<span style="font-size:9.5px;font-weight:800;color:var(--accent);background:var(--accent-bg);border-radius:5px;padding:1px 5px;margin-right:4px">${line}</span>`;
 const KIND = { pickup: '수거', inspect: '검수', wash: '세척', ship: '출고' };
 const CHECKS = {
   pickup: ['고객 연락 및 방문 시간 확인', '제품 외관·부품 수거 확인'],
@@ -60,10 +64,10 @@ function buildTask(it) {
   const phone = isShip && openRental ? openRental.renter_phone : (it.phone || '');
   const place = isShip && openRental ? (openRental.renter_area || it.area) : (it.area || '케어센터');
   return {
-    id: it.id, kind: KIND[it.status] || '업무', status: it.status,
+    id: it.id, kind: KIND[it.status] || '업무', status: it.status, cat: it.cat,
     title: `${it.brand} ${it.model} ${KIND[it.status] || ''}`.trim(),
     customer: customer, phone: phone, place: place,
-    detail: `${it.cat} · ${it.year || ''}년식 · ${num(it.day)}원/일`,
+    detail: `${LINE_OF(it.cat)} · ${it.cat} · ${it.year || ''}년식 · ${num(it.day)}원/일`,
     note: it.note || '',
     checks: CHECKS[it.status] || ['업무 확인'],
     doneIdx: it.staffChecks || [],
@@ -114,7 +118,7 @@ function render() {
         <button class="card-head" data-open="${t.id}">
           <div class="card-l">
             <div class="card-title">${esc(t.title)}</div>
-            <div class="card-sub">${esc(t.place)} · ${checked}/${t.checks.length}</div>
+            <div class="card-sub">${LINE_BADGE(LINE_OF(t.cat))}${esc(t.place)} · ${checked}/${t.checks.length}</div>
           </div>
           <span class="badge b-wait">${esc(t.kind)}</span>
         </button>

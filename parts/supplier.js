@@ -6,7 +6,10 @@
 const AUTH_KEY = 'stroller-supplier-auth-v1';
 const $ = id => document.getElementById(id);
 const won = SC.won, num = SC.num, esc = SC.esc, uid = SC.uid;
-const TONE = { 휴대용: ['#94932A', '#EEEECE'], 절충형: ['#7E7E6B', '#E6E6D6'], 디럭스: ['#6F6E1E', '#F0F0DF'], 쌍둥이: ['#292920', '#E6E6D6'], 카시트: ['#94932A', '#F5F5ED'], 유아차: ['#8A6A3C', '#F7F0E4'], 아기식탁의자: ['#7A6E8E', '#F1EEF7'], 신생아침대: ['#5E7F86', '#EAF2F3'] };
+const TONE = { 휴대용: ['#94932A', '#EEEECE'], 절충형: ['#7E7E6B', '#E6E6D6'], 디럭스: ['#6F6E1E', '#F0F0DF'], 쌍둥이: ['#292920', '#E6E6D6'], 카시트: ['#94932A', '#F5F5ED'], 유아차: ['#8A6A3C', '#F7F0E4'], 아기식탁의자: ['#7A6E8E', '#F1EEF7'], 신생아침대: ['#5E7F86', '#EAF2F3'], '유아 전동차': ['#B1383A', '#F5E8E8'], '웨건': ['#5E7F86', '#EAF2F3'], '붕붕카': ['#B9892F', '#FDF4E1'], '바운서': ['#7A6E8E', '#F1EEF7'], '점퍼루': ['#8A6A3C', '#F7F0E4'], '쏘서': ['#5E86B5', '#EBF2FB'] };
+/* 서비스 라인: Little Ride(타는 것) · Little Bounce(흔들고 뛰는 것) · Little Care(세척만 맡기기) */
+const BOUNCE_CATS = ['바운서', '점퍼루', '쏘서'];
+const LINE_OF = cat => (BOUNCE_CATS.indexOf(cat) >= 0 ? 'Little Bounce' : 'Little Ride');
 const PH_MAX = 4;
 
 let auth = null;
@@ -28,7 +31,19 @@ function illSvg(type, cat) {
         ? `<svg width="52" height="44" viewBox="0 0 120 100"><rect x="34" y="26" width="52" height="24" rx="6" fill="${tone[0]}"/><rect x="26" y="18" width="68" height="8" rx="4" fill="${tone[0]}" opacity=".6"/><path d="M40 50 32 84M80 50l8 34M60 50v34" stroke="${tone[0]}" stroke-width="5" stroke-linecap="round"/></svg>`
         : cat === '신생아침대'
           ? `<svg width="52" height="44" viewBox="0 0 120 100"><rect x="20" y="34" width="80" height="30" rx="6" fill="none" stroke="${tone[0]}" stroke-width="5"/><path d="M34 34v30M48 34v30M62 34v30M76 34v30M88 34v30" stroke="${tone[0]}" stroke-width="3" opacity=".65"/><path d="M24 64l-3 20M96 64l3 20" stroke="${tone[0]}" stroke-width="5" stroke-linecap="round"/></svg>`
-          : `<svg width="52" height="44" viewBox="0 0 120 100"><path d="M22 18a40 40 0 0 1 56 0L50 48Z" fill="${tone[0]}"/><path d="M50 48h44l-8 18H36Z" fill="${tone[0]}" opacity=".55"/><path d="M94 48l10-30h8" fill="none" stroke="${tone[0]}" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="86" r="10" fill="none" stroke="${tone[0]}" stroke-width="5"/><circle cx="90" cy="86" r="10" fill="none" stroke="${tone[0]}" stroke-width="5"/></svg>`;
+          : cat === '유아 전동차'
+            ? `<svg width="52" height="44" viewBox="0 0 120 100"><rect x="18" y="40" width="80" height="30" rx="13" fill="${tone[0]}"/><path d="M32 40V28c0-3 2-5 5-5h24l14 17z" fill="${tone[0]}" opacity=".6"/><circle cx="36" cy="76" r="9" fill="${tone[0]}"/><circle cx="82" cy="76" r="9" fill="${tone[0]}"/></svg>`
+            : cat === '웨건'
+              ? `<svg width="52" height="44" viewBox="0 0 120 100"><path d="M22 34h62l-7 28H30z" fill="${tone[0]}"/><path d="M30 34v-5h18v5M84 40l18-16" fill="none" stroke="${tone[0]}" stroke-width="5" stroke-linecap="round"/><circle cx="38" cy="74" r="8" fill="none" stroke="${tone[0]}" stroke-width="4"/><circle cx="72" cy="74" r="8" fill="none" stroke="${tone[0]}" stroke-width="4"/></svg>`
+              : cat === '붕붕카'
+                ? `<svg width="52" height="44" viewBox="0 0 120 100"><path d="M30 56c0-6 4-10 10-10h9l9-10h17c6 0 10 4 10 10v10z" fill="${tone[0]}"/><rect x="22" y="54" width="76" height="13" rx="6.5" fill="${tone[0]}" opacity=".7"/><circle cx="38" cy="73" r="8" fill="${tone[0]}"/><circle cx="82" cy="73" r="8" fill="${tone[0]}"/></svg>`
+                : cat === '바운서'
+                  ? `<svg width="52" height="44" viewBox="0 0 120 100"><path d="M42 26c0-5 4-8 9-8h18c5 0 9 3 9 8v18H42z" fill="${tone[0]}"/><path d="M38 44h44l10 24H28z" fill="${tone[0]}" opacity=".6"/><path d="M32 68l-8 26M88 68l8 26M60 68v26" stroke="${tone[0]}" stroke-width="5" stroke-linecap="round"/></svg>`
+                  : cat === '점퍼루'
+                    ? `<svg width="52" height="44" viewBox="0 0 120 100"><path d="M24 78V26M96 78V26M24 30h72" stroke="${tone[0]}" stroke-width="6" stroke-linecap="round"/><ellipse cx="60" cy="56" rx="18" ry="14" fill="${tone[0]}"/><path d="M32 86h56" stroke="${tone[0]}" stroke-width="6" stroke-linecap="round"/></svg>`
+                    : cat === '쏘서'
+                      ? `<svg width="52" height="44" viewBox="0 0 120 100"><ellipse cx="60" cy="70" rx="38" ry="12" fill="${tone[0]}" opacity=".45"/><path d="M38 66c0-9 8-15 22-15s22 6 22 15z" fill="${tone[0]}"/><path d="M60 52V32" stroke="${tone[0]}" stroke-width="5" stroke-linecap="round"/><circle cx="60" cy="26" r="8" fill="${tone[0]}"/></svg>`
+                      : `<svg width="52" height="44" viewBox="0 0 120 100"><path d="M22 18a40 40 0 0 1 56 0L50 48Z" fill="${tone[0]}"/><path d="M50 48h44l-8 18H36Z" fill="${tone[0]}" opacity=".55"/><path d="M94 48l10-30h8" fill="none" stroke="${tone[0]}" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="86" r="10" fill="none" stroke="${tone[0]}" stroke-width="5"/><circle cx="90" cy="86" r="10" fill="none" stroke="${tone[0]}" stroke-width="5"/></svg>`;
   return { bg: tone[1], inner: inner };
 }
 
@@ -107,7 +122,7 @@ function render() {
         <div class="pthumb" style="background:${phs.length ? '#F3EDE3' : ill.bg}">${phs.length ? `<img src="${esc(phs[0])}" alt="">` : ill.inner}</div>
         <div class="pinfo">
           <div class="pname">${esc(m.brand)} ${esc(m.model)}</div>
-          <div class="pmeta">${esc(m.cat)} · ${esc(m.type)} · <b>${num(m.day)}원</b>/일</div>
+          <div class="pmeta"><span style="font-size:9.5px;font-weight:800;color:var(--mint-dk);background:var(--mint-bg);border-radius:5px;padding:1px 5px">${LINE_OF(m.cat)}</span> ${esc(m.cat)} · ${esc(m.type)} · <b>${num(m.day)}원</b>/일</div>
           <div class="prow">
             ${canToggle ? `<button class="tgl ${m.status === 'rented' ? 'on' : ''}" data-toggle="${m.id}"><span class="knob"></span>${m.status === 'rented' ? '대여 중' : '대여 가능'}</button>` : `<span class="stamp ${stc}">${ST_TXT[m.status] || m.status}</span>`}
             <button class="mini ${phs.length ? 'have' : ''}" data-photo="${m.id}">${phs.length ? '사진 ' + phs.length : '사진 추가'}</button>
@@ -193,13 +208,16 @@ $('l-day').addEventListener('input', e => {
   const v = Math.max(0, +e.target.value || 0);
   $('l-est-val').textContent = won(v * 15 * 0.5);
 });
-/* 품목을 바꾸면 종류 선택지도 그 품목에 맞게 바꿔 줍니다 */
+/* 품목을 바꾸면 종류 선택지와 서비스 라인 표시를 바꿔 줍니다 */
+function syncLine() { const el = $('l-line'); if (el) { const cat = $('l-cat').value, ln = LINE_OF(cat); el.textContent = `${ln} · ${ln === 'Little Bounce' ? '흔들고 뛰는 것' : '타는 것'}`; } }
 $('l-cat').addEventListener('change', e => {
   const cat = e.target.value;
-  const map = { '유모차': ['휴대용', '절충형', '디럭스', '쌍둥이'], '카시트': ['카시트'], '유아차': ['유아차'], '아기식탁의자': ['아기식탁의자'], '신생아침대': ['신생아침대'] };
+  const map = { '유모차': ['휴대용', '절충형', '디럭스', '쌍둥이'], '카시트': ['카시트'], '유아차': ['유아차'], '유아 전동차': ['유아 전동차'], '웨건': ['웨건'], '붕붕카': ['붕붕카'], '아기식탁의자': ['아기식탁의자'], '신생아침대': ['신생아침대'], '바운서': ['바운서'], '점퍼루': ['점퍼루'], '쏘서': ['쏘서'] };
   const list = map[cat] || [cat];
   $('l-type').innerHTML = list.map(v => `<option>${v}</option>`).join('');
+  syncLine();
 });
+syncLine();
 
 $('lend-form').addEventListener('submit', async e => {
   e.preventDefault();

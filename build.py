@@ -4,6 +4,8 @@
 # 배포용 4개 페이지를 만듭니다.  실행:  python3 build.py
 import pathlib
 
+import brand_patch
+
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 APPS = ROOT / 'mini-apps'
@@ -33,5 +35,6 @@ for src, out, part in PAGES:
     if out == 'supplier.html':
         assert CAT_SELECT_OLD in body, '공급자 품목 select 를 찾지 못했습니다'
         body = body.replace(CAT_SELECT_OLD, CAT_SELECT_NEW)
+    body = brand_patch.apply(out, body)          # 리틀라이드 브랜드·서비스 라인 반영
     (HERE / out).write_text(body, encoding='utf-8')
     print(f'{out}: {body.count(chr(10))} lines')

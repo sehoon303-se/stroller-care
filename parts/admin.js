@@ -6,6 +6,10 @@
 {
 const $ = id => document.getElementById(id);
 const won = SC.won, num = SC.num, esc = SC.esc, uid = SC.uid;
+/* 서비스 라인: Little Ride(타는 것) · Little Bounce(흔들고 뛐는 것) · Little Care(세척만 맡기기) */
+const BOUNCE_CATS = ['바운서', '점퍼루', '쏘서'];
+const LINE_OF = cat => (BOUNCE_CATS.indexOf(cat) >= 0 ? 'Little Bounce' : 'Little Ride');
+const LINE_BADGE = (line) => `<span style="font-size:9.5px;font-weight:800;color:var(--accent);background:var(--accent-bg);border-radius:5px;padding:1px 5px;margin-right:4px">${line}</span>`;
 const INSPECT = ['프레임·바디 휨·균열 없음', '바퀴·ISOFIX 고정 정상', '브레이크·잠금 작동', '안전벨트·버클 정상', '캐노피·시트 손상 없음', '접이·각도 조절 정상'];
 const WASH_STEPS = ['시트·커버 분리', '시트·벨트 세탁', '프레임·바디 세척', '고온 스팀·UV-C 살균', '완전 건조·재조립'];
 const CARE_FEE = 15000;
@@ -114,7 +118,7 @@ function render() {
         const isOpen = openId === 'm:' + q.id;
         html += `<div class="card">
           <button class="card-head" data-open="m:${q.id}">
-            <div class="card-l"><div class="card-title">${esc(q.renter)} · ${esc(q.query)}</div><div class="card-sub">${esc(q.cat)}(${esc(q.type)}) · ${q.days}일 희망</div></div>
+            <div class="card-l"><div class="card-title">${esc(q.renter)} · ${esc(q.query)}</div><div class="card-sub">${LINE_BADGE(LINE_OF(q.cat))}${esc(q.cat)}(${esc(q.type)}) · ${q.days}일 희망</div></div>
             <div class="card-r"><span class="badge b-wait">연결 대기</span><span class="chev">${isOpen ? '⌄' : '›'}</span></div>
           </button>
           ${isOpen ? `<div class="detail-body"><button class="act" data-match="${q.id}">공급자 제품과 연결 알림 보내기</button></div>` : ''}
@@ -157,7 +161,7 @@ function render() {
       </div>`;
       html += `<div class="card">
         <button class="card-head" data-open="${it.id}">
-          <div class="card-l"><div class="card-title">${esc(it.brand)} ${esc(it.model)}</div><div class="card-sub">${esc(it.owner)} · ${esc(it.assignee || '미배정')}${it.staff_done ? ' · ✔완료보고' : ''}${prog}</div></div>
+          <div class="card-l"><div class="card-title">${esc(it.brand)} ${esc(it.model)}</div><div class="card-sub">${LINE_BADGE(LINE_OF(it.cat))}${esc(it.owner)} · ${esc(it.assignee || '미배정')}${it.staff_done ? ' · ✔완료보고' : ''}${prog}</div></div>
           <div class="card-r"><span class="badge ${m.c}">${m.l}</span><span class="chev">${isOpen ? '⌄' : '›'}</span></div>
         </button>
         ${isOpen ? `<div class="detail-body">${asgBar}${noteBox}${body}</div>` : ''}
@@ -279,13 +283,13 @@ function render() {
   } else if (adminTab === 'items') {
     const ST_TXT = { pickup: '수거 대기', inspect: '상태 검수', wash: '세탁 중', ready: '대여 가능', ship: '출고 준비', rented: '대여 중', registered: '등록 완료' };
     const ST_CLS = { ready: 'b-go', rented: 'b-mute' };
-    const CATS = ['전체', '유모차', '카시트', '유아차', '아기식탁의자', '신생아침대'];
+    const CATS = ['전체', '유모차', '카시트', '유아차', '유아 전동차', '웨건', '붕붕카', '아기식탁의자', '신생아침대', '바운서', '점퍼루', '쏘서'];
     html += `<div class="pills">${CATS.map(c => `<button class="pill ${itemCat === c ? 'on' : ''}" data-icat="${c}">${c}${c === '전체' ? ` (${S.items.length})` : ` (${S.items.filter(x => x.cat === c).length})`}</button>`).join('')}</div>`;
     html += S.items.filter(it => itemCat === '전체' || it.cat === itemCat).map(it => {
       const ph = (it.before && it.before[0]) || (it.after && it.after[0]) || (it.photos && it.photos[0]);
       return `<div class="card" style="flex-direction:row;align-items:center;gap:11px">
         ${ph ? `<div class="ithumb"><img src="${esc(ph)}" alt=""></div>` : ''}
-        <div class="card-l" style="flex:1"><div class="card-title">${esc(it.brand)} ${esc(it.model)}</div><div class="card-sub">${it.cat} · ${it.type} · ${esc(it.owner)}${it.phone ? ` (${esc(it.phone)})` : ''} · ${num(it.day)}원/일</div></div>
+        <div class="card-l" style="flex:1"><div class="card-title">${esc(it.brand)} ${esc(it.model)}</div><div class="card-sub">${LINE_BADGE(LINE_OF(it.cat))}${it.cat} · ${it.type} · ${esc(it.owner)}${it.phone ? ` (${esc(it.phone)})` : ''} · ${num(it.day)}원/일</div></div>
         <span class="badge ${ST_CLS[it.status] || 'b-wait'}">${ST_TXT[it.status] || it.status}</span>
       </div>`;
     }).join('');
@@ -293,10 +297,10 @@ function render() {
     html += `<div class="sec-t">대여 이력 <span>${S.rentals.length}건</span></div>`;
     html += S.rentals.map(r => {
       const it = S.items.find(x => x.id === r.itemId) || { brand: '제품', model: '' };
-      return `<div class="card"><div class="card-head"><div class="card-l"><div class="card-title">${esc(it.brand)} ${esc(it.model)} (${r.days}일)</div><div class="card-sub">${esc(r.renter)} · ${won(r.total)}</div></div><span class="badge ${r.open ? 'b-go' : 'b-mute'}">${r.open ? '진행중' : '정산완료'}</span></div></div>`;
+      return `<div class="card"><div class="card-head"><div class="card-l"><div class="card-title">${esc(it.brand)} ${esc(it.model)} (${r.days}일)</div><div class="card-sub">${LINE_BADGE(LINE_OF(it.cat))}${esc(r.renter)} · ${won(r.total)}</div></div><span class="badge ${r.open ? 'b-go' : 'b-mute'}">${r.open ? '진행중' : '정산완료'}</span></div></div>`;
     }).join('');
     html += `<div class="sec-t">단독 세척 접수 <span>${S.washOrders.length}건</span></div>`;
-    html += S.washOrders.map(w => `<div class="card"><div class="card-head"><div class="card-l"><div class="card-title">${esc(w.renter)} · ${esc(w.itemLabel)}</div><div class="card-sub">${esc(w.wayLabel)} · ${won(w.total)}</div></div><span class="badge b-wait">${esc(w.day)}</span></div></div>`).join('');
+    html += S.washOrders.map(w => `<div class="card"><div class="card-head"><div class="card-l"><div class="card-title">${esc(w.renter)} · ${esc(w.itemLabel)}</div><div class="card-sub">${LINE_BADGE('Little Care')}${esc(w.wayLabel)} · ${won(w.total)}</div></div><span class="badge b-wait">${esc(w.day)}</span></div></div>`).join('');
   } else if (adminTab === 'revenue') {
     const payouts = S.suppliers.map(s => Object.assign({}, s, { calc: supEarn(s) })).filter(s => s.calc > 0);
     const pendingSum = payouts.filter(s => !s.paid).reduce((a, s) => a + s.calc, 0);

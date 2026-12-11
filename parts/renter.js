@@ -5,10 +5,14 @@
 {
 const AUTH_KEY = 'stroller-renter-auth-v1';
 const PAY_KEY = 'stroller-renter-pay-v1';
-const ASK_CATS = [{ id: '전체', label: '전체' }, { id: '유모차', label: '유모차' }, { id: '카시트', label: '카시트' }, { id: '유아차', label: '유아차' }, { id: '아기식탁의자', label: '아기식탁의자' }, { id: '신생아침대', label: '신생아침대' }, { id: '세척', label: '세척만' }];
+/* 서비스 라인: Little Ride(타는 것) · Little Bounce(흔들고 뛰는 것) · Little Care(세척만 맡기기) */
+const BOUNCE_CATS = ['바운서', '점퍼루', '쏘서'];
+const RIDE_CATS = ['전체', '유모차', '카시트', '유아차', '유아 전동차', '웨건', '붕붕카', '아기식탁의자', '신생아침대'];
+const LINES = [{ id: '전체', name: '전체', sub: '모든 서비스' }, { id: 'Little Ride', name: 'Little Ride', sub: '타는 것' }, { id: 'Little Bounce', name: 'Little Bounce', sub: '흔들고 뛰는 것' }, { id: 'Little Care', name: 'Little Care', sub: '세척만 맡기기' }];
+const LINE_OF = cat => (BOUNCE_CATS.indexOf(cat) >= 0 ? 'Little Bounce' : 'Little Ride');
 const TYPES = ['전체', '휴대용', '절충형', '디럭스', '쌍둥이', '카시트'];
-const TONE = { 휴대용: ['#B1383A', '#F3E7E7'], 절충형: ['#5E86B5', '#EBF2FB'], 디럭스: ['#8E2B2D', '#F5E8E8'], 쌍둥이: ['#B9892F', '#FDF4E1'], 카시트: ['#846D6E', '#E9D9DA'], 유아차: ['#8A6A3C', '#F7F0E4'], 아기식탁의자: ['#7A6E8E', '#F1EEF7'], 신생아침대: ['#5E7F86', '#EAF2F3'] };
-const DEPOSIT = { 휴대용: 50000, 절충형: 80000, 디럭스: 120000, 쌍둥이: 120000, 카시트: 80000, 유아차: 100000, 아기식탁의자: 60000, 신생아침대: 80000 };
+const TONE = { 휴대용: ['#B1383A', '#F3E7E7'], 절충형: ['#5E86B5', '#EBF2FB'], 디럭스: ['#8E2B2D', '#F5E8E8'], 쌍둥이: ['#B9892F', '#FDF4E1'], 카시트: ['#846D6E', '#E9D9DA'], 유아차: ['#8A6A3C', '#F7F0E4'], 아기식탁의자: ['#7A6E8E', '#F1EEF7'], 신생아침대: ['#5E7F86', '#EAF2F3'], '유아 전동차': ['#B1383A', '#F5E8E8'], '웨건': ['#5E7F86', '#EAF2F3'], '붕붕카': ['#B9892F', '#FDF4E1'], '바운서': ['#7A6E8E', '#F1EEF7'], '점퍼루': ['#8A6A3C', '#F7F0E4'], '쏘서': ['#5E86B5', '#EBF2FB'] };
+const DEPOSIT = { 휴대용: 50000, 절충형: 80000, 디럭스: 120000, 쌍둥이: 120000, 카시트: 80000, 유아차: 100000, 아기식탁의자: 60000, 신생아침대: 80000, '유아 전동차': 150000, '웨건': 100000, '붕붕카': 30000, '바운서': 30000, '점퍼루': 30000, '쏘서': 30000 };
 const INSPECT = ['프레임·바디 휨·균열 없음', '바퀴·ISOFIX 고정 정상', '브레이크·잠금 작동', '안전벨트·버클 정상', '캐노피·시트 손상 없음', '접이·각도 조절 정상'];
 const PLANS = [{ x: 1, d: 2, o: 0 }, { d: 7, o: 0 }, { d: 15, o: 5 }, { d: 30, o: 10, ext: 1 }];
 let xDays = 2;
@@ -17,7 +21,12 @@ const plabel = p => p.x ? '급행' : (p.ext ? '연장 30일' : p.d + '일');
 const psub = p => p.x ? '2일' : (p.ext ? '총 30일' : (p.o ? p.o + '% 할인' : '기본'));
 const WAYS = [{ label: '배송·회수', sub: '왕복 8,000원', fee: 8000 }, { label: '케어센터 방문', sub: '배송비 면제', fee: 0 }];
 const OPTS = [{ label: '레인커버', p: 2000 }, { label: '방한커버', p: 3000 }, { label: '컵홀더', p: 1000 }];
-const WASH_ITEMS = [{ label: '유모차', p: 39000 }, { label: '카시트', p: 35000 }, { label: '둘 다', p: 65000 }];
+const WASH_ITEMS = [
+  { label: '유모차', p: 39000 }, { label: '카시트', p: 35000 }, { label: '유아차', p: 39000 },
+  { label: '유아 전동차', p: 49000 }, { label: '웨건', p: 45000 }, { label: '붕붕카', p: 25000 },
+  { label: '바운서', p: 25000 }, { label: '점퍼루', p: 29000 }, { label: '쏘서', p: 29000 },
+  { label: '유모차+카시트', p: 65000 }
+];
 const WASH_WAYS = [{ label: '집 앞 수거', sub: '왕복 8,000원', fee: 8000 }, { label: '직접 가져가기', sub: '수거비 면제', fee: 0 }];
 const WASH_DAYS = [{ label: '12/14', sub: '월' }, { label: '12/16', sub: '수' }, { label: '12/18', sub: '금' }];
 const CARE_FEE = 15000;
@@ -58,12 +67,18 @@ function iconSvg(cat, tint, w = 56, h = 46) {
   if (cat === '유아차') return `<svg width="${w}" height="${h}" viewBox="0 0 120 100"><rect x="18" y="38" width="84" height="30" rx="8" fill="${tint}"/><rect x="28" y="30" width="40" height="9" rx="4" fill="${tint}" opacity=".55"/><path d="M98 32l14-14" stroke="${tint}" stroke-width="5" stroke-linecap="round"/><circle cx="36" cy="74" r="8" fill="${tint}"/><circle cx="86" cy="74" r="8" fill="${tint}"/></svg>`;
   if (cat === '아기식탁의자') return `<svg width="${w}" height="${h}" viewBox="0 0 120 100"><rect x="34" y="26" width="52" height="24" rx="6" fill="${tint}"/><rect x="26" y="18" width="68" height="8" rx="4" fill="${tint}" opacity=".6"/><path d="M40 50 32 84M80 50l8 34M60 50v34" stroke="${tint}" stroke-width="5" stroke-linecap="round"/></svg>`;
   if (cat === '신생아침대') return `<svg width="${w}" height="${h}" viewBox="0 0 120 100"><rect x="20" y="34" width="80" height="30" rx="6" fill="none" stroke="${tint}" stroke-width="5"/><path d="M34 34v30M48 34v30M62 34v30M76 34v30M88 34v30" stroke="${tint}" stroke-width="3" opacity=".65"/><path d="M24 64l-3 20M96 64l3 20" stroke="${tint}" stroke-width="5" stroke-linecap="round"/></svg>`;
+  if (cat === '유아 전동차') return `<svg width="${w}" height="${h}" viewBox="0 0 120 100"><rect x="18" y="40" width="80" height="30" rx="13" fill="${tint}"/><path d="M32 40V28c0-3 2-5 5-5h24l14 17z" fill="${tint}" opacity=".6"/><circle cx="36" cy="76" r="9" fill="${tint}"/><circle cx="82" cy="76" r="9" fill="${tint}"/><circle cx="36" cy="76" r="3.4" fill="#fff" opacity=".5"/><circle cx="82" cy="76" r="3.4" fill="#fff" opacity=".5"/></svg>`;
+  if (cat === '웨건') return `<svg width="${w}" height="${h}" viewBox="0 0 120 100"><path d="M22 34h62l-7 28H30z" fill="${tint}"/><path d="M30 34v-5h18v5M84 40l18-16" fill="none" stroke="${tint}" stroke-width="5" stroke-linecap="round"/><circle cx="38" cy="74" r="8" fill="none" stroke="${tint}" stroke-width="4"/><circle cx="72" cy="74" r="8" fill="none" stroke="${tint}" stroke-width="4"/></svg>`;
+  if (cat === '붕붕카') return `<svg width="${w}" height="${h}" viewBox="0 0 120 100"><path d="M30 56c0-6 4-10 10-10h9l9-10h17c6 0 10 4 10 10v10z" fill="${tint}"/><rect x="22" y="54" width="76" height="13" rx="6.5" fill="${tint}" opacity=".7"/><circle cx="38" cy="73" r="8" fill="${tint}"/><circle cx="82" cy="73" r="8" fill="${tint}"/></svg>`;
+  if (cat === '바운서') return `<svg width="${w}" height="${h}" viewBox="0 0 120 100"><path d="M42 26c0-5 4-8 9-8h18c5 0 9 3 9 8v18H42z" fill="${tint}"/><path d="M38 44h44l10 24H28z" fill="${tint}" opacity=".6"/><path d="M32 68l-8 26M88 68l8 26M60 68v26" stroke="${tint}" stroke-width="5" stroke-linecap="round"/><path d="M60 18v-8" stroke="${tint}" stroke-width="4" stroke-linecap="round"/></svg>`;
+  if (cat === '점퍼루') return `<svg width="${w}" height="${h}" viewBox="0 0 120 100"><path d="M24 78V26M96 78V26M24 30h72" stroke="${tint}" stroke-width="6" stroke-linecap="round"/><path d="M50 30v10M70 30v10" stroke="${tint}" stroke-width="4"/><ellipse cx="60" cy="56" rx="18" ry="14" fill="${tint}"/><path d="M42 56h36" stroke="#fff" stroke-width="3" opacity=".6"/><path d="M32 86h56" stroke="${tint}" stroke-width="6" stroke-linecap="round"/></svg>`;
+  if (cat === '쏘서') return `<svg width="${w}" height="${h}" viewBox="0 0 120 100"><ellipse cx="60" cy="70" rx="38" ry="12" fill="${tint}" opacity=".45"/><path d="M38 66c0-9 8-15 22-15s22 6 22 15z" fill="${tint}"/><path d="M60 52V32" stroke="${tint}" stroke-width="5" stroke-linecap="round"/><circle cx="60" cy="26" r="8" fill="${tint}"/><path d="M28 70c4 8 58 8 64 0" fill="none" stroke="${tint}" stroke-width="5" stroke-linecap="round"/></svg>`;
   return `<svg width="${w}" height="${h}" viewBox="0 0 120 100"><path d="M22 18a40 40 0 0 1 56 0L50 48Z" fill="${tint}"/><path d="M50 48h44l-8 18H36Z" fill="${tint}" opacity=".55"/><path d="M94 48l10-30h8" fill="none" stroke="${tint}" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="86" r="10" fill="none" stroke="${tint}" stroke-width="5"/><circle cx="90" cy="86" r="10" fill="none" stroke="${tint}" stroke-width="5"/></svg>`;
 }
 
 /* ── 상태 ── */
 const S = { items: [], rentals: [], washOrders: [], wantedReqs: [] };
-let curScr = 'home', prevScr = 'home', askCat = '전체', filter = '전체', query = '', detId = '', sortBy = 'rec';
+let curScr = 'home', prevScr = 'home', askCat = '전체', filter = '전체', query = '', detId = '', sortBy = 'rec', line = '전체';
 let detPlan = 2, detWay = 0, detOpts = [true, false, false], washI = 0, washW = 0, washD = 0, rcpRentalId = null;
 let saving = false, booted = false, lastSig = null;
 
@@ -96,23 +111,27 @@ async function load() {
 /* ── 렌더: 홈 ── */
 function renderHome() {
   if (auth && auth.name) $('renter-chip').textContent = `${auth.name} 님 · ${auth.area}`;
-  $('ask-cat').innerHTML = ASK_CATS.map(c => `<button class="pill ${askCat === c.id ? 'on' : ''}" style="min-height:44px;font-size:12.5px" data-acat="${c.id}">${c.label}</button>`).join('');
-  const typeOpts = askCat === '카시트' ? ['카시트']
+  $('ask-line').innerHTML = LINES.map(l => `<button class="pill ${line === l.id ? 'on' : ''}" style="min-height:48px;font-size:12px;padding:6px 3px" data-line="${l.id}"><b style="font-weight:700">${l.name}</b><span>${l.sub}</span></button>`).join('');
+  const chipCats = line === 'Little Bounce' ? ['전체'].concat(BOUNCE_CATS) : RIDE_CATS;
+  if (chipCats.indexOf(askCat) < 0) askCat = '전체';
+  $('ask-cat').innerHTML = chipCats.map(c => `<button class="pill ${askCat === c ? 'on' : ''}" style="min-height:44px;font-size:12.5px" data-acat="${c}">${c}</button>`).join('');
+  const typeOpts = line === 'Little Bounce' ? (askCat === '전체' ? ['전체'].concat(BOUNCE_CATS) : ['전체', askCat])
+    : askCat === '카시트' ? ['카시트']
     : askCat === '유모차' ? ['전체', '휴대용', '절충형', '디럭스', '쌍둥이']
-    : (askCat === '유아차' || askCat === '아기식탁의자' || askCat === '신생아침대') ? ['전체', askCat]
-    : TYPES;
+    : askCat === '전체' ? TYPES : ['전체', askCat];
   if (!typeOpts.includes(filter)) filter = typeOpts[0];
-  $('ask-type-wrap').style.display = askCat === '세척' ? 'none' : 'block';
+  $('ask-type-wrap').style.display = 'block';
   $('ask-types').innerHTML = typeOpts.map(t => `<button class="chip ${t === filter ? 'on' : ''}" data-f="${t}">${t}</button>`).join('');
   $('ask-days').innerHTML = PLANS.map((p, i) => `<button class="pill ${p.x ? 'x' : ''} ${i === detPlan ? 'on' : ''}" style="min-height:44px;font-size:12px" data-aplan="${i}">${plabel(p)}</button>`).join('');
   $('ask-xnote').style.display = PLANS[detPlan].x ? 'block' : 'none';
 
   const q = query.trim().toLowerCase();
-  const list = S.items.filter(it => it.status === 'ready' && (askCat === '전체' || askCat === '세척' || it.cat === askCat) && (filter === '전체' || it.type === filter) && (!q || (it.brand + ' ' + it.model + ' ' + it.cat).toLowerCase().includes(q)));
+  const list = S.items.filter(it => it.status === 'ready' && (askCat === '전체' || it.cat === askCat) && (line === '전체' || LINE_OF(it.cat) === line) && (filter === '전체' || it.type === filter) && (!q || (it.brand + ' ' + it.model + ' ' + it.cat).toLowerCase().includes(q)));
   if (sortBy === 'low') list.sort((a, b) => a.day - b.day);
   else if (sortBy === 'new') list.sort((a, b) => String(b.washed || '').localeCompare(String(a.washed || '')));
   const curPlan = PLANS[detPlan], curDays = pdays(curPlan);
-  $('home-res-title').textContent = askCat === '전체' ? '케어 완료 · 지금 바로 대여 가능' : `${askCat} 케어 완료 · ${curPlan.x ? '급행 ' + curDays + '일' : curDays + '일'} 기준`;
+  const lineHead = (askCat === '전체' ? (line === '전체' ? '전체 라인' : line) : (line === '전체' ? askCat : `${line} · ${askCat}`));
+  $('home-res-title').textContent = (askCat === '전체' && line === '전체') ? 'Little Ride · 지금 바로 대여 가능' : `${lineHead} · ${curPlan.x ? '급행 ' + curDays + '일' : curDays + '일'} 기준`;
   $('home-count').textContent = list.length + '대';
   document.querySelectorAll('#sortbar .seg').forEach(b => b.classList.toggle('on', b.dataset.sort === sortBy));
 
@@ -126,7 +145,7 @@ function renderHome() {
           <div class="item-illus" style="background:${tone[1]}">${ph}</div>
           <div class="item-main">
             <div class="item-name">${esc(it.brand)} ${esc(it.model)}</div>
-            <div class="item-meta">${esc(it.cat)} · ${esc(it.type)} · ${it.year}년식</div>
+            <div class="item-meta">${LINE_OF(it.cat)} · ${esc(it.cat)} · ${esc(it.type)} · ${it.year}년식</div>
             <div class="tag-badge">케어 인증 ${esc(it.grade)}등급 · ${esc(it.washed || today())} 세척</div>
             <div class="item-price"><b>${won(est)}</b><span>${curPlan.x ? '급행 ' + curDays + '일' : ' ' + curDays + '일 대여료'}</span></div>
           </div>
@@ -188,7 +207,7 @@ function renderDetail() {
   $('det-illus').innerHTML = it.photos && it.photos.length
     ? `<img src="${esc(it.photos[0])}" alt="" style="width:100%;height:100%;object-fit:cover">`
     : iconSvg(it.cat, tone[0], 156, 128);
-  $('det-sub').textContent = `${it.cat} · ${it.type} · ${it.year}년식`;
+  $('det-sub').textContent = `${LINE_OF(it.cat)} · ${it.cat} · ${it.type} · ${it.year}년식`;
   $('det-title').textContent = `${it.brand} ${it.model}`;
   $('det-price').innerHTML = `<b>하루 ${won(it.day)}</b><span>· 케어센터 인증</span>`;
   $('det-grade').textContent = (it.grade || 'A') + '등급';
@@ -258,7 +277,7 @@ function renderReceipt() {
   const boxEl = $('rcp-wash-photos');
   if (wph.length) {
     boxEl.classList.add('on');
-    boxEl.innerHTML = `<div class="t">맡기신 유모차·카시트 사진 ${wph.length}장</div><div class="ph-strip">${wph.map(u => `<img src="${esc(u)}" alt="">`).join('')}</div>`;
+    boxEl.innerHTML = `<div class="t">맡기신 물건 사진 ${wph.length}장</div><div class="ph-strip">${wph.map(u => `<img src="${esc(u)}" alt="">`).join('')}</div>`;
   } else { boxEl.classList.remove('on'); boxEl.innerHTML = ''; }
 }
 
@@ -266,7 +285,7 @@ function renderReceipt() {
 function renderWashPhotos() {
   const tag = washTag(), list = SC.photos.list(tag);
   const lab = WASH_ITEMS[washI].label + ' 상태';
-  $('wash-photo-cap').textContent = WASH_ITEMS[washI].label === '둘 다' ? '유모차·카시트 상태' : lab;
+  $('wash-photo-cap').textContent = WASH_ITEMS[washI].label === '유모차+카시트' ? '유모차·카시트 상태' : lab;
   $('wash-photo-n').textContent = list.length + '/' + PH_MAX;
   const tiles = list.map(o => `<div class="ph-t"><img src="${o.dataUrl}" alt=""><span class="ph-lb">${esc(o.label || lab)}</span><button class="ph-x" data-phdel="${o._k}" aria-label="사진 지우기">×</button></div>`).join('');
   const room = list.length < PH_MAX;
@@ -320,7 +339,8 @@ document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
 
   if (d.phdel) { SC.photos.del(d.phdel); renderWashPhotos(); return; }
-  if (d.acat) { askCat = d.acat; if (askCat === '세척') { go('wash'); return; } renderHome(); return; }
+  if (d.line) { if (d.line === 'Little Care') { go('wash'); return; } line = d.line; renderHome(); return; }
+  if (d.acat) { askCat = d.acat; renderHome(); return; }
   if (d.aplan !== undefined) { detPlan = +d.aplan; renderHome(); return; }
   if (d.xd) { xDays = +d.xd; renderDetail(); return; }
   if (d.f) { filter = d.f; renderHome(); return; }
@@ -421,7 +441,7 @@ document.addEventListener('click', async e => {
       }
       await SC.insert('wash_orders', {
         id: id, renter: auth.name || '', renter_phone: auth.phone || '',
-        item_label: it.label + ' 분해 세척', way_label: w.label, day: `${day.label}(${day.sub})`,
+        item_label: 'Little Care · ' + it.label + ' 분해 세척', way_label: w.label, day: `${day.label}(${day.sub})`,
         total: it.p + w.fee, status: 'requested', photos: urls
       });
       SC.photos.delTag(washTag());
@@ -436,7 +456,7 @@ document.addEventListener('click', async e => {
     saving = false; b.disabled = false; return;
   }
 
-  if (d.reset) { askCat = '전체'; filter = '전체'; query = ''; sortBy = 'rec'; detPlan = 2; $('q-search').value = ''; await load(); toast('서버의 최신 목록으로 새로 불러왔어요.'); return; }
+  if (d.reset) { askCat = '전체'; filter = '전체'; line = '전체'; query = ''; sortBy = 'rec'; detPlan = 2; $('q-search').value = ''; await load(); toast('서버의 최신 목록으로 새로 불러왔어요.'); return; }
   if (d.logout) { auth = null; saveAuth(); go('login'); toast('로그아웃했어요.'); return; }
 });
 
