@@ -27,7 +27,7 @@ SLOGAN = '타고, 뛰고, 깨끗하게. 리보카'
 LOGO = 'assets/riboca-logo.png'
 APPLE_ICON = 'assets/apple-touch-icon.png'
 # 로고 자산을 바꿀 때 브라우저·홈화면 캐시가 옛 그림을 붙들지 않도록 붙이는 버전 표식
-LOGO_VER = '?v=20261212'  # 2026-12-12 최종 로고(시안 1 · 'i' 위 십자 별빛 점)
+LOGO_VER = '?v=20261212b'  # 2026-12-12 최종 로고('예수의 빛' 3곳 — i 위 1 + 아래 문구 사이 2)
 
 # 대문자 R·B·C 를 각각 Aqua · Coral · Mint 로 강조한 워드마크
 W = (('R', '#149BA6'), ('i', None), ('B', '#D8401F'), ('o', None), ('C', '#2F9447'), ('a', None))
