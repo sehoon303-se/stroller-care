@@ -170,6 +170,7 @@ async function doLogin(name, phone, nickname) {
     saveAuth(); openId = null;
     if (nick) SC.saveNickname('managers', me.id, nick).catch(() => { });   /* DB에 컬럼이 있으면 함께 저장 */
     await load();
+    render();   /* 데이터가 그대로여도 로그인 화면 → 내 업무 화면(호칭 포함)으로 바꿔 줍니다 */
     toast(`${nick || name} 매니저로 로그인했어요!`);
   } catch (e) { console.error(e); toast('로그인하지 못했어요. 잠시 뒤 다시 시도해 주세요.'); }
 }
