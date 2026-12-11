@@ -62,7 +62,7 @@ function iconSvg(cat, tint, w = 56, h = 46) {
 const S = { items: [], rentals: [], washOrders: [], wantedReqs: [] };
 let curScr = 'home', prevScr = 'home', askCat = '전체', filter = '전체', query = '', detId = '', sortBy = 'rec';
 let detPlan = 2, detWay = 0, detOpts = [true, false, false], washI = 0, washW = 0, washD = 0, rcpRentalId = null;
-let saving = false, booted = false;
+let saving = false, booted = false, lastSig = null;
 
 function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2300); }
 function go(scr) { if (scr === 'pay') prevScr = curScr; curScr = scr; document.querySelectorAll('.scr').forEach(el => el.classList.toggle('on', el.id === 'scr-' + scr)); render(); }
@@ -75,6 +75,9 @@ const mapWash = r => ({ id: r.id, itemLabel: r.item_label, wayLabel: r.way_label
 async function load() {
   try {
     const [items, rentals, wash] = await Promise.all([SC.list('items', 'created_at'), SC.list('rentals', 'created_at'), SC.list('wash_orders', 'created_at')]);
+    const sig = JSON.stringify([items, rentals, wash]);
+    if (sig === lastSig && booted) return;   /* 바뀐 게 없으면 다시 그리지 않음(탭 클릭 씹힘 방지) */
+    lastSig = sig;
     S.items = items.map(mapItem);
     const phone = auth && auth.phone ? String(auth.phone).replace(/[^0-9]/g, '') : '';
     S.rentals = rentals.filter(r => !phone || String(r.renter_phone || '').replace(/[^0-9]/g, '') === phone).map(mapRental);

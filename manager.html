@@ -130,13 +130,16 @@ try { auth = JSON.parse(localStorage.getItem(AUTH_KEY)); } catch (e) { }
 const saveAuth = () => { try { if (auth) localStorage.setItem(AUTH_KEY, JSON.stringify(auth)); else localStorage.removeItem(AUTH_KEY); } catch (e) { } };
 
 const S = { items: [], rentals: [], managers: [] };
-let openId = null, saving = false;
+let openId = null, saving = false, booted = false, lastSig = null;
 
 function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2200); }
 
 async function load() {
   try {
     const [items, rentals, managers] = await Promise.all([SC.list('items', 'created_at'), SC.list('rentals', 'created_at'), SC.list('managers', 'created_at')]);
+    const sig = JSON.stringify([items, rentals, managers]);
+    if (sig === lastSig && booted) return;
+    lastSig = sig;
     S.items = items.map(r => Object.assign({}, r, { year: r.model_year, checks: r.checks || [], staffChecks: r.staff_checks || [], staffDone: !!r.staff_done, photos: r.photos || [] }));
     S.rentals = rentals;
     S.managers = managers.map(r => ({ id: r.id, name: r.name, phone: r.phone, role: r.role, bank: r.bank, start: r.work_start, end: r.work_end, extMin: r.ext_min || 0, bonus: r.bonus || 0 }));
@@ -309,7 +312,7 @@ document.addEventListener('click', async e => {
 
 SC.watch(() => load());
 render();
-load();
+load().then(() => { booted = true; });
 setInterval(() => { if (auth && auth.name) render(); }, 60000);
 }
 </script>

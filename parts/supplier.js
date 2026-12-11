@@ -14,7 +14,7 @@ try { auth = JSON.parse(localStorage.getItem(AUTH_KEY)); } catch (e) { }
 const saveAuth = () => { try { if (auth) localStorage.setItem(AUTH_KEY, JSON.stringify(auth)); else localStorage.removeItem(AUTH_KEY); } catch (e) { } };
 
 const S = { items: [], rentals: [] };
-let sheetTag = null, saving = false;
+let sheetTag = null, saving = false, booted = false, lastSig = null;
 
 function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2300); }
 
@@ -32,6 +32,9 @@ const myItems = () => S.items.filter(it => (auth && auth.id && it.supplier_id ==
 async function load() {
   try {
     const [items, rentals] = await Promise.all([SC.list('items', 'created_at'), SC.list('rentals', 'created_at')]);
+    const sig = JSON.stringify([items, rentals]);
+    if (sig === lastSig && booted) return;
+    lastSig = sig;
     S.items = items.map(r => ({
       id: r.id, cat: r.cat, brand: r.brand, model: r.model, type: r.type, year: r.model_year,
       day: r.day, status: r.status, earned: r.earned || 0, photos: r.photos || [],
@@ -271,5 +274,5 @@ document.addEventListener('click', async e => {
 
 SC.watch(() => load());
 render();
-load();
+load().then(() => { booted = true; });
 }

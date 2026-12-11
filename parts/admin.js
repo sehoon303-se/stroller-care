@@ -16,7 +16,7 @@ let over5 = true;
 try { const v = localStorage.getItem('sc-over5'); if (v !== null) over5 = v == '1'; } catch (e) { }
 const saveOver5 = () => { try { localStorage.setItem('sc-over5', over5 ? '1' : '0'); } catch (e) { } };
 
-let adminTab = 'work', workFilter = 'all', memFilter = 'all', openId = null, grades = {}, saving = false;
+let adminTab = 'work', workFilter = 'all', memFilter = 'all', openId = null, grades = {}, saving = false, booted = false, lastSig = null;
 
 function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2200); }
 
@@ -28,6 +28,9 @@ async function load() {
       SC.list('wanted_reqs', 'created_at'), SC.list('suppliers', 'created_at'), SC.list('renters', 'created_at'),
       SC.list('managers', 'created_at'), SC.list('pickle_plan', 'sort')
     ]);
+    const sig = JSON.stringify([items, rentals, wash, wanted, suppliers, renters, managers, plan]);
+    if (sig === lastSig && booted) return;   /* 바뀐 게 없으면 다시 그리지 않음(탭 클릭 씹힘 방지) */
+    lastSig = sig;
     S.items = items.map(r => Object.assign({}, r, {
       year: r.model_year, checks: r.checks || [], before: r.before_photos || [], after: r.after_photos || [],
       staff_done: r.staff_done || false, photos: r.photos || []
@@ -520,5 +523,5 @@ $('reset-btn').addEventListener('click', async () => { grades = {}; openId = nul
 
 SC.watch(() => load());
 render();
-load();
+load().then(() => { booted = true; });
 }
