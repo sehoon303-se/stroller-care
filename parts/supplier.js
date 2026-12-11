@@ -6,7 +6,7 @@
 const AUTH_KEY = 'stroller-supplier-auth-v1';
 const $ = id => document.getElementById(id);
 const won = SC.won, num = SC.num, esc = SC.esc, uid = SC.uid;
-const TONE = { 휴대용: ['#94932A', '#EEEECE'], 절충형: ['#7E7E6B', '#E6E6D6'], 디럭스: ['#6F6E1E', '#F0F0DF'], 쌍둥이: ['#292920', '#E6E6D6'], 카시트: ['#94932A', '#F5F5ED'] };
+const TONE = { 휴대용: ['#94932A', '#EEEECE'], 절충형: ['#7E7E6B', '#E6E6D6'], 디럭스: ['#6F6E1E', '#F0F0DF'], 쌍둥이: ['#292920', '#E6E6D6'], 카시트: ['#94932A', '#F5F5ED'], 유아차: ['#8A6A3C', '#F7F0E4'], 아기식탁의자: ['#7A6E8E', '#F1EEF7'], 신생아침대: ['#5E7F86', '#EAF2F3'] };
 const PH_MAX = 4;
 
 let auth = null;
@@ -22,7 +22,13 @@ function illSvg(type, cat) {
   const tone = TONE[type] || TONE['휴대용'];
   const inner = cat === '카시트'
     ? `<svg width="52" height="44" viewBox="0 0 120 100"><path d="M36 16c0-4 4-6 10-6h26c8 0 14 6 14 14v32l12 18c2 4 0 10-6 10H36c-8 0-12-6-12-14V44c0-16 12-28 12-28z" fill="${tone[0]}"/><path d="M44 26h28v26H44z" fill="#fff" opacity=".45"/><path d="M38 66h46" stroke="#2B2723" stroke-width="5" stroke-linecap="round"/></svg>`
-    : `<svg width="52" height="44" viewBox="0 0 120 100"><path d="M22 18a40 40 0 0 1 56 0L50 48Z" fill="${tone[0]}"/><path d="M50 48h44l-8 18H36Z" fill="${tone[0]}" opacity=".55"/><path d="M94 48l10-30h8" fill="none" stroke="${tone[0]}" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="86" r="10" fill="none" stroke="${tone[0]}" stroke-width="5"/><circle cx="90" cy="86" r="10" fill="none" stroke="${tone[0]}" stroke-width="5"/></svg>`;
+    : cat === '유아차'
+      ? `<svg width="52" height="44" viewBox="0 0 120 100"><rect x="18" y="38" width="84" height="30" rx="8" fill="${tone[0]}"/><rect x="28" y="30" width="40" height="9" rx="4" fill="${tone[0]}" opacity=".55"/><path d="M98 32l14-14" stroke="${tone[0]}" stroke-width="5" stroke-linecap="round"/><circle cx="36" cy="74" r="8" fill="${tone[0]}"/><circle cx="86" cy="74" r="8" fill="${tone[0]}"/></svg>`
+      : cat === '아기식탁의자'
+        ? `<svg width="52" height="44" viewBox="0 0 120 100"><rect x="34" y="26" width="52" height="24" rx="6" fill="${tone[0]}"/><rect x="26" y="18" width="68" height="8" rx="4" fill="${tone[0]}" opacity=".6"/><path d="M40 50 32 84M80 50l8 34M60 50v34" stroke="${tone[0]}" stroke-width="5" stroke-linecap="round"/></svg>`
+        : cat === '신생아침대'
+          ? `<svg width="52" height="44" viewBox="0 0 120 100"><rect x="20" y="34" width="80" height="30" rx="6" fill="none" stroke="${tone[0]}" stroke-width="5"/><path d="M34 34v30M48 34v30M62 34v30M76 34v30M88 34v30" stroke="${tone[0]}" stroke-width="3" opacity=".65"/><path d="M24 64l-3 20M96 64l3 20" stroke="${tone[0]}" stroke-width="5" stroke-linecap="round"/></svg>`
+          : `<svg width="52" height="44" viewBox="0 0 120 100"><path d="M22 18a40 40 0 0 1 56 0L50 48Z" fill="${tone[0]}"/><path d="M50 48h44l-8 18H36Z" fill="${tone[0]}" opacity=".55"/><path d="M94 48l10-30h8" fill="none" stroke="${tone[0]}" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="86" r="10" fill="none" stroke="${tone[0]}" stroke-width="5"/><circle cx="90" cy="86" r="10" fill="none" stroke="${tone[0]}" stroke-width="5"/></svg>`;
   return { bg: tone[1], inner: inner };
 }
 
@@ -186,6 +192,13 @@ document.addEventListener('change', async e => {
 $('l-day').addEventListener('input', e => {
   const v = Math.max(0, +e.target.value || 0);
   $('l-est-val').textContent = won(v * 15 * 0.5);
+});
+/* 품목을 바꾸면 종류 선택지도 그 품목에 맞게 바꿔 줍니다 */
+$('l-cat').addEventListener('change', e => {
+  const cat = e.target.value;
+  const map = { '유모차': ['휴대용', '절충형', '디럭스', '쌍둥이'], '카시트': ['카시트'], '유아차': ['유아차'], '아기식탁의자': ['아기식탁의자'], '신생아침대': ['신생아침대'] };
+  const list = map[cat] || [cat];
+  $('l-type').innerHTML = list.map(v => `<option>${v}</option>`).join('');
 });
 
 $('lend-form').addEventListener('submit', async e => {

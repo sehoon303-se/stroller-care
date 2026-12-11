@@ -166,7 +166,7 @@ let over5 = true;
 try { const v = localStorage.getItem('sc-over5'); if (v !== null) over5 = v == '1'; } catch (e) { }
 const saveOver5 = () => { try { localStorage.setItem('sc-over5', over5 ? '1' : '0'); } catch (e) { } };
 
-let adminTab = 'work', workFilter = 'all', memFilter = 'all', openId = null, grades = {}, saving = false, booted = false, lastSig = null;
+let adminTab = 'work', workFilter = 'all', memFilter = 'all', itemCat = '전체', openId = null, grades = {}, saving = false, booted = false, lastSig = null;
 
 function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2200); }
 
@@ -429,7 +429,9 @@ function render() {
   } else if (adminTab === 'items') {
     const ST_TXT = { pickup: '수거 대기', inspect: '상태 검수', wash: '세탁 중', ready: '대여 가능', ship: '출고 준비', rented: '대여 중', registered: '등록 완료' };
     const ST_CLS = { ready: 'b-go', rented: 'b-mute' };
-    html += S.items.map(it => {
+    const CATS = ['전체', '유모차', '카시트', '유아차', '아기식탁의자', '신생아침대'];
+    html += `<div class="pills">${CATS.map(c => `<button class="pill ${itemCat === c ? 'on' : ''}" data-icat="${c}">${c}${c === '전체' ? ` (${S.items.length})` : ` (${S.items.filter(x => x.cat === c).length})`}</button>`).join('')}</div>`;
+    html += S.items.filter(it => itemCat === '전체' || it.cat === itemCat).map(it => {
       const ph = (it.before && it.before[0]) || (it.after && it.after[0]) || (it.photos && it.photos[0]);
       return `<div class="card" style="flex-direction:row;align-items:center;gap:11px">
         ${ph ? `<div class="ithumb"><img src="${esc(ph)}" alt=""></div>` : ''}
@@ -543,6 +545,7 @@ document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
 
   if (d.atab) { adminTab = d.atab; render(); return; }
+  if (d.icat) { itemCat = d.icat; render(); return; }
   if (d.wf) { workFilter = d.wf; render(); return; }
   if (d.mf) { memFilter = d.mf; render(); return; }
   if (d.open) { openId = openId === d.open ? null : d.open; render(); return; }

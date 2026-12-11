@@ -552,10 +552,10 @@ h1.det-title{margin:3px 0 0;font-family:Jua,Pretendard,sans-serif;font-weight:40
 {
 const AUTH_KEY = 'stroller-renter-auth-v1';
 const PAY_KEY = 'stroller-renter-pay-v1';
-const ASK_CATS = [{ id: '전체', label: '전체' }, { id: '유모차', label: '유모차' }, { id: '카시트', label: '카시트' }, { id: '세척', label: '세척만' }];
+const ASK_CATS = [{ id: '전체', label: '전체' }, { id: '유모차', label: '유모차' }, { id: '카시트', label: '카시트' }, { id: '유아차', label: '유아차' }, { id: '아기식탁의자', label: '아기식탁의자' }, { id: '신생아침대', label: '신생아침대' }, { id: '세척', label: '세척만' }];
 const TYPES = ['전체', '휴대용', '절충형', '디럭스', '쌍둥이', '카시트'];
-const TONE = { 휴대용: ['#B1383A', '#F3E7E7'], 절충형: ['#5E86B5', '#EBF2FB'], 디럭스: ['#8E2B2D', '#F5E8E8'], 쌍둥이: ['#B9892F', '#FDF4E1'], 카시트: ['#846D6E', '#E9D9DA'] };
-const DEPOSIT = { 휴대용: 50000, 절충형: 80000, 디럭스: 120000, 쌍둥이: 120000, 카시트: 80000 };
+const TONE = { 휴대용: ['#B1383A', '#F3E7E7'], 절충형: ['#5E86B5', '#EBF2FB'], 디럭스: ['#8E2B2D', '#F5E8E8'], 쌍둥이: ['#B9892F', '#FDF4E1'], 카시트: ['#846D6E', '#E9D9DA'], 유아차: ['#8A6A3C', '#F7F0E4'], 아기식탁의자: ['#7A6E8E', '#F1EEF7'], 신생아침대: ['#5E7F86', '#EAF2F3'] };
+const DEPOSIT = { 휴대용: 50000, 절충형: 80000, 디럭스: 120000, 쌍둥이: 120000, 카시트: 80000, 유아차: 100000, 아기식탁의자: 60000, 신생아침대: 80000 };
 const INSPECT = ['프레임·바디 휨·균열 없음', '바퀴·ISOFIX 고정 정상', '브레이크·잠금 작동', '안전벨트·버클 정상', '캐노피·시트 손상 없음', '접이·각도 조절 정상'];
 const PLANS = [{ x: 1, d: 2, o: 0 }, { d: 7, o: 0 }, { d: 15, o: 5 }, { d: 30, o: 10, ext: 1 }];
 let xDays = 2;
@@ -602,6 +602,9 @@ const heartSvg = on => `<svg width="18" height="18" viewBox="0 0 24 24" fill="${
 
 function iconSvg(cat, tint, w = 56, h = 46) {
   if (cat === '카시트') return `<svg width="${w}" height="${h}" viewBox="0 0 120 100"><path d="M36 16c0-4 4-6 10-6h26c8 0 14 6 14 14v32l12 18c2 4 0 10-6 10H36c-8 0-12-6-12-14V44c0-16 12-28 12-28z" fill="${tint}"/><path d="M44 26h28v26H44z" fill="#fff" opacity=".45"/><path d="M38 66h46" stroke="#2B2723" stroke-width="5" stroke-linecap="round"/></svg>`;
+  if (cat === '유아차') return `<svg width="${w}" height="${h}" viewBox="0 0 120 100"><rect x="18" y="38" width="84" height="30" rx="8" fill="${tint}"/><rect x="28" y="30" width="40" height="9" rx="4" fill="${tint}" opacity=".55"/><path d="M98 32l14-14" stroke="${tint}" stroke-width="5" stroke-linecap="round"/><circle cx="36" cy="74" r="8" fill="${tint}"/><circle cx="86" cy="74" r="8" fill="${tint}"/></svg>`;
+  if (cat === '아기식탁의자') return `<svg width="${w}" height="${h}" viewBox="0 0 120 100"><rect x="34" y="26" width="52" height="24" rx="6" fill="${tint}"/><rect x="26" y="18" width="68" height="8" rx="4" fill="${tint}" opacity=".6"/><path d="M40 50 32 84M80 50l8 34M60 50v34" stroke="${tint}" stroke-width="5" stroke-linecap="round"/></svg>`;
+  if (cat === '신생아침대') return `<svg width="${w}" height="${h}" viewBox="0 0 120 100"><rect x="20" y="34" width="80" height="30" rx="6" fill="none" stroke="${tint}" stroke-width="5"/><path d="M34 34v30M48 34v30M62 34v30M76 34v30M88 34v30" stroke="${tint}" stroke-width="3" opacity=".65"/><path d="M24 64l-3 20M96 64l3 20" stroke="${tint}" stroke-width="5" stroke-linecap="round"/></svg>`;
   return `<svg width="${w}" height="${h}" viewBox="0 0 120 100"><path d="M22 18a40 40 0 0 1 56 0L50 48Z" fill="${tint}"/><path d="M50 48h44l-8 18H36Z" fill="${tint}" opacity=".55"/><path d="M94 48l10-30h8" fill="none" stroke="${tint}" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="86" r="10" fill="none" stroke="${tint}" stroke-width="5"/><circle cx="90" cy="86" r="10" fill="none" stroke="${tint}" stroke-width="5"/></svg>`;
 }
 
@@ -641,7 +644,10 @@ async function load() {
 function renderHome() {
   if (auth && auth.name) $('renter-chip').textContent = `${auth.name} 님 · ${auth.area}`;
   $('ask-cat').innerHTML = ASK_CATS.map(c => `<button class="pill ${askCat === c.id ? 'on' : ''}" style="min-height:44px;font-size:12.5px" data-acat="${c.id}">${c.label}</button>`).join('');
-  const typeOpts = askCat === '카시트' ? ['카시트'] : askCat === '유모차' ? ['전체', '휴대용', '절충형', '디럭스', '쌍둥이'] : TYPES;
+  const typeOpts = askCat === '카시트' ? ['카시트']
+    : askCat === '유모차' ? ['전체', '휴대용', '절충형', '디럭스', '쌍둥이']
+    : (askCat === '유아차' || askCat === '아기식탁의자' || askCat === '신생아침대') ? ['전체', askCat]
+    : TYPES;
   if (!typeOpts.includes(filter)) filter = typeOpts[0];
   $('ask-type-wrap').style.display = askCat === '세척' ? 'none' : 'block';
   $('ask-types').innerHTML = typeOpts.map(t => `<button class="chip ${t === filter ? 'on' : ''}" data-f="${t}">${t}</button>`).join('');
