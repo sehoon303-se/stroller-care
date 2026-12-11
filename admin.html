@@ -196,6 +196,88 @@ const saveOver5 = () => { try { localStorage.setItem('sc-over5', over5 ? '1' : '
 
 let adminTab = 'work', workFilter = 'all', memFilter = 'all', itemCat = '전체', openId = null, grades = {}, saving = false, booted = false, lastSig = null;
 
+/* 수요 테스트(interest.html) 집계 — anon은 못 읽고, 확인 번호로 RPC(interest_stats)만 엽니다. */
+let demand = null, demandPin = '', demandBusy = false, demandMsg = '';
+try { demandPin = localStorage.getItem('sc-demand-pin') || ''; } catch (e) { }
+
+async function demandLoad(pin) {
+  demandBusy = true; demandMsg = ''; render();
+  try {
+    await SC.init();
+    const r = await fetch(SC.SB_URL + '/rest/v1/rpc/interest_stats', {
+      method: 'POST',
+      headers: { apikey: SC.st.key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p: pin })
+    });
+    const j = await r.json().catch(() => null);
+    if (!r.ok) throw new Error((j && j.message) || ('HTTP ' + r.status));
+    if (!j || j.ok !== true) { demand = null; demandMsg = '확인 번호가 맞지 않아요.'; }
+    else { demand = j; demandPin = pin; try { localStorage.setItem('sc-demand-pin', pin); } catch (e) { } }
+  } catch (e) {
+    console.error(e); demand = null; demandMsg = '집계를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.';
+  }
+  demandBusy = false; render();
+}
+
+const demandAgo = iso => {
+  try {
+    const d = new Date(iso), n = new Date();
+    const m = Math.round((n - d) / 60000);
+    if (m < 1) return '방금';
+    if (m < 60) return m + '분 전';
+    const h = Math.round(m / 60);
+    if (h < 24) return h + '시간 전';
+    return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + SC.pad2(d.getHours()) + ':' + SC.pad2(d.getMinutes());
+  } catch (e) { return ''; }
+};
+
+function demandBars(arr, color) {
+  if (!arr || !arr.length) return '<div class="empty" style="padding:10px">아직 없어요.</div>';
+  const max = Math.max(1, ...arr.map(x => x.n));
+  return arr.map(x => `<div style="display:flex;align-items:center;gap:8px;margin:5px 0">
+    <span style="flex:none;width:96px;font-size:11.5px;font-weight:700;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.k)}</span>
+    <span style="flex:1;height:8px;background:#F1EAE2;border-radius:99px;overflow:hidden"><i style="display:block;height:100%;width:${Math.round(x.n / max * 100)}%;background:${color};border-radius:99px"></i></span>
+    <b style="flex:none;width:22px;text-align:right;font:700 12px var(--mono)">${x.n}</b>
+  </div>`).join('');
+}
+
+function demandPanel() {
+  if (!demand) {
+    return `<div class="card" style="gap:9px">
+      <div style="font-size:13.5px;font-weight:800">수요 테스트 결과 열기</div>
+      <div style="font-size:11.5px;color:var(--mute);line-height:1.6">관심 버튼으로 모인 기록은 홈페이지 공개 키로는 읽을 수 없게 막아 두었어요(개인정보 보호). 관리자 확인 번호를 넣으면 집계와 최근 20건이 열립니다.</div>
+      <input id="demand-pin" type="password" inputmode="numeric" autocomplete="off" value="${esc(demandPin)}" placeholder="관리자 확인 번호 (4자리)" style="height:42px;border:1px solid var(--line);border-radius:11px;padding:0 11px;font:700 15px var(--mono);letter-spacing:3px;background:#FAF9F6;outline:0">
+      <button class="act go" data-demandlogin="1" style="height:40px;font-size:13px" ${demandBusy ? 'disabled' : ''}>${demandBusy ? '여는 중…' : '집계 열기'}</button>
+      ${demandMsg ? `<div style="font-size:12px;font-weight:800;color:#D9383A">${esc(demandMsg)}</div>` : ''}
+      <div style="font-size:11px;color:var(--mute);line-height:1.5">번호를 잊으셨다면 Supabase → SQL Editor에서 <span style="font-family:var(--mono)">select * from interest_clicks</span> 로 그대로 볼 수 있어요(관리자만).</div>
+    </div>`;
+  }
+  const D = demand;
+  const recent = D.recent || [];
+  return `<div class="kpi-grid">
+      <div class="kpi acc"><span>관심 클릭(실제)</span><b>${num(D.total_real)}건</b></div>
+      <div class="kpi"><span>테스트 기록</span><b>${num(D.total_test)}건</b></div>
+      <div class="kpi"><span>전체 행</span><b>${num(D.total)}건</b></div>
+    </div>
+    <div style="display:flex;gap:6px">
+      <button class="ghost" data-demandrefresh="1" style="flex:1;height:34px;font-size:12px">새로고침</button>
+      <button class="ghost" data-demandlock="1" style="flex:1;height:34px;font-size:12px">집계 닫기</button>
+    </div>
+    <div class="card" style="gap:2px"><div class="sec-t" style="padding:0 0 4px">품목별 <span>테스트 제외</span></div>${demandBars(D.items, '#149BA6')}</div>
+    <div class="card" style="gap:2px"><div class="sec-t" style="padding:0 0 4px">희망 기간 <span>테스트 제외</span></div>${demandBars(D.periods, '#FD623C')}</div>
+    <div class="card" style="gap:2px"><div class="sec-t" style="padding:0 0 4px">사는 동 <span>테스트 제외</span></div>${demandBars(D.areas, '#65C17A')}</div>
+    <div class="card" style="gap:2px"><div class="sec-t" style="padding:0 0 4px">유입 경로 <span>전체</span></div>${demandBars(D.sources, '#55595B')}</div>
+    <div class="sec-t">최근 20건 <span>연락처는 뒤 4자리만</span></div>
+    ${recent.length ? recent.map(r => `<div class="card" style="gap:2px;padding:9px 11px">
+      <div style="display:flex;justify-content:space-between;gap:8px">
+        <b style="font-size:12.5px">${esc(r.item)}</b>
+        <span style="font-size:10.5px;color:var(--mute);flex:none">${demandAgo(r.created_at)}</span>
+      </div>
+      <div style="font-size:11px;color:var(--mute)">${esc(r.period || '기간 미입력')} · ${esc(r.area || '동 미입력')} · ${esc(r.source || '직접')}${r.contact ? ' · 연락처 ' + esc(r.contact) : ''}${r.is_test ? ' · 테스트' : ''}</div>
+    </div>`).join('') : '<div class="empty">아직 들어온 관심이 없어요.</div>'}
+    <div style="font-size:10.5px;color:var(--mute);line-height:1.55;padding:4px 2px">관심 버튼 페이지: <span style="font-family:var(--mono)">/interest.html</span> · 유입 확인은 <span style="font-family:var(--mono)">?src=daangn</span> 처럼 붙여 주세요.</div>`;
+}
+
 function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2200); }
 
 /* ── DB → 화면 모델 ── */
@@ -271,7 +353,8 @@ function render() {
     { id: 'managers', label: '매니저', cnt: S.managers.length },
     { id: 'items', label: '제품', cnt: S.items.length },
     { id: 'rentals', label: '대여·세척', cnt: S.rentals.length + S.washOrders.length },
-    { id: 'revenue', label: '정산', cnt: 0 }
+    { id: 'revenue', label: '정산', cnt: 0 },
+    { id: 'demand', label: '수요 테스트', cnt: demand ? demand.total_real : 0 }
   ].map(t => `<button class="tab ${adminTab === t.id ? 'on' : ''}" data-atab="${t.id}">${t.label}${t.cnt ? `<span class="cnt">${t.cnt}</span>` : ''}</button>`).join('');
 
   let html = '';
@@ -523,6 +606,8 @@ function render() {
         <div class="rl"><span>매니저 일급여 합계 (세전)</span><b style="color:#D9383A">-${num(S.managers.reduce((a, m) => a + calcPayroll(m).total, 0))}원</b></div>
         <div class="rl" style="font-weight:700"><span>예상 순수익</span><b style="color:var(--accent)">${num(platTotal - S.managers.reduce((a, m) => a + calcPayroll(m).total, 0))}원</b></div>
       </div>`;
+  } else if (adminTab === 'demand') {
+    html += demandPanel();
   }
   $('admin-body').innerHTML = html;
 }
@@ -572,7 +657,14 @@ document.addEventListener('change', async e => {
 document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
 
-  if (d.atab) { adminTab = d.atab; render(); return; }
+  if (d.atab) { adminTab = d.atab; render(); if (adminTab === 'demand' && !demand && !demandBusy && demandPin) demandLoad(demandPin); return; }
+  if (d.demandlogin) {
+    const el = $('demand-pin'), v = String((el && el.value) || '').trim();
+    if (!v) { demandMsg = '확인 번호를 넣어 주세요.'; render(); return; }
+    await demandLoad(v); return;
+  }
+  if (d.demandrefresh) { if (demandPin) await demandLoad(demandPin); return; }
+  if (d.demandlock) { demand = null; demandMsg = ''; render(); return; }
   if (d.icat) { itemCat = d.icat; render(); return; }
   if (d.wf) { workFilter = d.wf; render(); return; }
   if (d.mf) { memFilter = d.mf; render(); return; }
