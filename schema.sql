@@ -2,6 +2,7 @@
 -- stroller-care · 유모차·카시트 케어 허브 — 4개 앱 공용 스키마 v1
 -- project: stroller-care (ref aliwmffcigzsqixtskpe, Seoul ap-northeast-2)
 -- 2026-12-11 · 대여자(index) · 공급자(supplier) · 관리자(admin) · 매니저(manager)
+-- 2026-12-12 · 로그인 정보에 닉네임(호칭) 컬럼 추가 — 없어도 앱은 동작합니다(13번 블록 참고)
 -- 재실행해도 안전(idempotent). 샘플 데이터는 기존 행을 덮어쓰지 않습니다.
 -- =====================================================================
 create extension if not exists pgcrypto;
@@ -112,6 +113,7 @@ create table if not exists public.suppliers (
   name       text not null,
   phone      text not null default '',
   area       text not null default '',
+  nickname   text not null default '',
   bank       text not null default '',
   items      text not null default '',
   earned     integer not null default 0,
@@ -131,6 +133,7 @@ create table if not exists public.renters (
   name       text not null,
   phone      text not null default '',
   area       text not null default '',
+  nickname   text not null default '',
   history    text not null default '',
   status     text not null default '신규',
   cls        text not null default 'b-wait',
@@ -148,6 +151,7 @@ create table if not exists public.managers (
   id         text primary key,
   name       text not null,
   phone      text not null default '',
+  nickname   text not null default '',
   role       text not null default '',
   bank       text not null default '',
   work_start text not null default '09:00',
@@ -296,7 +300,17 @@ create policy sc_photos_update on storage.objects for update to anon, authentica
 create policy sc_photos_delete on storage.objects for delete to anon, authenticated using (bucket_id = 'item-photos');
 
 -- ---------------------------------------------------------------------
--- 13) 검증용 요약
+-- 13) 이미 만들어진 DB용 추가 마이그레이션 — 닉네임(호칭) 컬럼
+--   Supabase 대시보드 > SQL Editor 에서 이 3줄만 한 번 실행하면 됩니다.
+--   앱은 이 컬럼이 없어도 로그인 세션(localStorage)에 닉네임을 저장해 화면에 표시하고,
+--   컬럼이 생기면 로그인할 때 자동으로 DB에도 함께 저장합니다.
+-- ---------------------------------------------------------------------
+alter table public.renters   add column if not exists nickname text not null default '';
+alter table public.suppliers add column if not exists nickname text not null default '';
+alter table public.managers  add column if not exists nickname text not null default '';
+
+-- ---------------------------------------------------------------------
+-- 14) 검증용 요약
 -- ---------------------------------------------------------------------
 select
   (select count(*) from public.items)        as items,

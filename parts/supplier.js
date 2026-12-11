@@ -80,7 +80,8 @@ function renderAuth() {
   $('main-view').style.display = logged ? 'flex' : 'none';
   $('reset-btn').style.display = logged ? 'inline-block' : 'none';
   $('logout-btn').style.display = logged ? 'inline-block' : 'none';
-  if (logged) $('user-chip').textContent = `${auth.name} 님 · ${auth.area}${auth.bank ? ' · ' + auth.bank : ''}`;
+  const who = (auth && (auth.nickname || auth.name)) || '';
+  if (logged) $('user-chip').textContent = `${who} 님 · ${auth.area}${auth.bank ? ' · ' + auth.bank : ''}`;
 }
 
 function render() {
@@ -103,6 +104,7 @@ function render() {
       <div class="lg-note-row"><span>급행 1~2일 (2배 · 2,400원×2일×2)</span><b>내 몫 4,800원</b></div>
       <div class="lg-note-row"><span>연장 30일 (50:50 · 2,400원×30일)</span><b>내 몫 36,000원</b></div>
       <div class="lg-note-row"><span>지급 계좌</span><b>${esc((auth && auth.bank) || '미등록 (로그인 시 입력)')}</b></div>
+      <div class="lg-note-row"><span>닉네임</span><b>${esc((auth && (auth.nickname || auth.name)) || '')}</b></div>
     </div>`;
   $('mine-count').textContent = mine.length + '대';
 
@@ -254,29 +256,33 @@ $('lend-form').addEventListener('submit', async e => {
 });
 
 /* ── 로그인 ── */
-async function doLogin(name, phone, area, bank) {
+async function doLogin(name, phone, area, bank, nickname) {
   try {
     const row = await SC.findPerson('suppliers', phone);
+    const nick = String(nickname || (row && row.nickname) || '').trim();
     if (row) {
       await SC.update('suppliers', row.id, { name: name, area: area, bank: bank || row.bank || '' });
-      auth = { id: row.id, name: name, phone: phone, area: area, bank: bank || row.bank || '' };
+      auth = { id: row.id, name: name, phone: phone, area: area, bank: bank || row.bank || '', nickname: nick };
     } else {
       const row2 = await SC.insert('suppliers', { id: uid('s'), name: name, phone: phone, area: area, bank: bank || '', items: '', earned: 0, paid: false });
-      auth = { id: row2 ? row2.id : '', name: name, phone: phone, area: area, bank: bank || '' };
+      auth = { id: row2 ? row2.id : '', name: name, phone: phone, area: area, bank: bank || '', nickname: nick };
     }
     saveAuth();
+    if (nick && auth.id) SC.saveNickname('suppliers', auth.id, nick).catch(() => { });   /* DB에 컬럼이 있으면 함께 저장 */
     await load();
     render();   /* 데이터가 그대로여도 로그인 화면 → 내 장부로 바꿔 줍니다 */
-    toast(`${name} 님으로 로그인했어요!`);
+    toast(`${nick || name} 님으로 로그인했어요!`);
   } catch (e) { console.error(e); toast('로그인 정보를 저장하지 못했어요.'); }
 }
 $('login-form').addEventListener('submit', e => {
   e.preventDefault();
-  const name = $('auth-name').value.trim(), phone = $('auth-phone').value.trim(), area = $('auth-area').value.trim(), bank = $('auth-bank').value.trim();
+  const name = $('auth-name').value.trim(), phone = $('auth-phone').value.trim();
+  const area = $('auth-area').value.trim(), bank = $('auth-bank').value.trim();
+  const nickname = ($('auth-nick').value || '').trim();
   if (!name || !phone || !area) return;
-  doLogin(name, phone, area, bank);
+  doLogin(name, phone, area, bank, nickname);
 });
-$('demo-login-btn').addEventListener('click', () => { doLogin('정세훈', '010-8858-0399', '창원 의창구 팔용동', '카카오뱅크 3333-01-1234567'); });
+$('demo-login-btn').addEventListener('click', () => { doLogin('정세훈', '010-8858-0399', '창원 의창구 팔용동', '카카오뱅크 3333-01-1234567', '세훈아빠'); });
 $('logout-btn').addEventListener('click', () => { auth = null; saveAuth(); render(); toast('로그아웃했어요.'); });
 $('reset-btn').addEventListener('click', async () => { await load(); toast('서버의 최신 장부로 새로 불러왔어요.'); });
 

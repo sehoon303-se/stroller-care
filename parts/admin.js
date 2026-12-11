@@ -42,8 +42,8 @@ async function load() {
     S.rentals = rentals.map(r => ({ id: r.id, itemId: r.item_id, renter: r.renter, days: r.days, base: r.base, disc: r.disc, delivFee: r.deliv_fee, total: r.total, open: r.open }));
     S.washOrders = wash.map(r => ({ id: r.id, renter: r.renter, itemLabel: r.item_label, wayLabel: r.way_label, day: r.day, total: r.total }));
     S.wantedReqs = wanted.map(r => ({ id: r.id, renter: r.renter, cat: r.cat, type: r.type, days: r.days, query: r.query, matched: r.matched }));
-    S.suppliers = suppliers.map(r => ({ id: r.id, name: r.name, phone: r.phone, area: r.area, bank: r.bank, items: r.items, earned: r.earned || 0, paid: r.paid }));
-    S.renters = renters.map(r => ({ id: r.id, name: r.name, phone: r.phone, area: r.area, history: r.history, status: r.status, cls: r.cls }));
+    S.suppliers = suppliers.map(r => ({ id: r.id, name: r.name, phone: r.phone, area: r.area, bank: r.bank, items: r.items, earned: r.earned || 0, paid: r.paid, nickname: r.nickname || '' }));
+    S.renters = renters.map(r => ({ id: r.id, name: r.name, phone: r.phone, area: r.area, history: r.history, status: r.status, cls: r.cls, nickname: r.nickname || '' }));
     S.managers = managers.map(r => ({ id: r.id, name: r.name, phone: r.phone, role: r.role, bank: r.bank, start: r.work_start, end: r.work_end, extMin: r.ext_min || 0, bonus: r.bonus || 0, paid: r.paid }));
     S.picklePlan = plan.map(r => ({ id: r.id, title: r.title, sub: r.sub, done: r.done }));
     S.staff = S.managers.map(m => m.name);
@@ -261,7 +261,7 @@ function render() {
         <div class="card-head">
           <div class="card-l">
             <div class="card-title">${esc(s.name)} · ${esc(s.area)}</div>
-            <div class="card-sub">${esc(s.phone)} · ${esc(s.items)}</div>
+            <div class="card-sub">${esc(s.phone)} · ${esc(s.items)}${s.nickname ? ' · 닉네임 ' + esc(s.nickname) : ''}</div>
             <div class="card-sub">${esc(s.bank)} · 누적 정산 ${won(supEarn(s))}</div>
           </div>
           <span class="badge b-go">공급자</span>
@@ -274,7 +274,7 @@ function render() {
         <div class="card-head">
           <div class="card-l">
             <div class="card-title">${esc(r.name)} · ${esc(r.area)}</div>
-            <div class="card-sub">${esc(r.phone)} · ${esc(r.history)}</div>
+            <div class="card-sub">${esc(r.phone)} · ${esc(r.history)}${r.nickname ? ' · 닉네임 ' + esc(r.nickname) : ''}</div>
           </div>
           <span class="badge ${r.cls || 'b-mute'}">${esc(r.status)}</span>
         </div>

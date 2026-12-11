@@ -112,7 +112,8 @@ async function load() {
 
 /* ── 렌더: 홈 ── */
 function renderHome() {
-  if (auth && auth.name) $('renter-chip').textContent = `${auth.name} 님 · ${auth.area}`;
+  const who = (auth && (auth.nickname || auth.name)) || '';
+  if (auth && auth.name) $('renter-chip').textContent = `${who} 님 · ${auth.area}`;
   $('ask-line').innerHTML = LINES.map(l => `<button class="pill ${line === l.id ? 'on' : ''}" style="min-height:48px;font-size:12px;padding:6px 3px${l.id === '전체' ? ';grid-column:1/-1' : ''}" data-line="${l.id}"><b style="font-weight:700">${l.name}</b><span>${l.sub}</span></button>`).join('');
   const chipCats = line === '리보카 Bounce' ? ['전체'].concat(BOUNCE_CATS) : RIDE_CATS;
   if (chipCats.indexOf(askCat) < 0) askCat = '전체';
@@ -468,20 +469,22 @@ document.addEventListener('click', async e => {
 });
 
 /* ── 로그인 ── */
-async function doLogin(name, phone, area) {
+async function doLogin(name, phone, area, nickname) {
   try {
     const row = await SC.findPerson('renters', phone);
+    const nick = String(nickname || (row && row.nickname) || '').trim();
     if (row) {
       await SC.update('renters', row.id, { name: name, area: area });
-      auth = { name: name, phone: phone, area: area, id: row.id };
+      auth = { name: name, phone: phone, area: area, nickname: nick, id: row.id };
     } else {
       const row2 = await SC.insert('renters', { id: uid('u'), name: name, phone: phone, area: area, history: '신규 가입', status: '신규', cls: 'b-wait' });
-      auth = { name: name, phone: phone, area: area, id: row2 ? row2.id : '' };
+      auth = { name: name, phone: phone, area: area, nickname: nick, id: row2 ? row2.id : '' };
     }
     saveAuth();
+    if (nick && auth.id) SC.saveNickname('renters', auth.id, nick).catch(() => { });   /* DB에 컬럼이 있으면 함께 저장 */
     await load();
     go('home');
-    toast(`${name} 님으로 로그인했어요!`);
+    toast(`${nick || name} 님으로 로그인했어요!`);
   } catch (e) {
     console.error(e);
     toast('로그인 정보를 저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
@@ -489,11 +492,12 @@ async function doLogin(name, phone, area) {
 }
 $('login-form').addEventListener('submit', e => {
   e.preventDefault();
-  const name = $('auth-name').value.trim(), phone = $('auth-phone').value.trim(), area = $('auth-area').value.trim();
+  const name = $('auth-name').value.trim(), phone = $('auth-phone').value.trim();
+  const area = $('auth-area').value.trim(), nickname = ($('auth-nick').value || '').trim();
   if (!name || !phone || !area) return;
-  doLogin(name, phone, area);
+  doLogin(name, phone, area, nickname);
 });
-$('demo-login-btn').addEventListener('click', () => { doLogin('정세훈', '010-8858-0399', '창원 의창구 팔용동'); });
+$('demo-login-btn').addEventListener('click', () => { doLogin('정세훈', '010-8858-0399', '창원 의창구 팔용동', '세훈아빠'); });
 $('q-search').addEventListener('input', e => { query = e.target.value; renderHome(); });
 $('pay-add-form').addEventListener('submit', e => {
   e.preventDefault(); const name = $('pay-new-name').value.trim(); if (!name) return;

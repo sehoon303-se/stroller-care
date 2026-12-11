@@ -4,7 +4,8 @@
 # build.py 가 mini-apps 원본에서 페이지를 만든 뒤 이 패치를 적용합니다.
 #   - 상호명·설명 문구·슬로건: 마크업(문구)만 교체
 #   - 서비스 메뉴 4종(리보카 Ride / Bounce / Care / Share): 마크업 추가 — 동작은 parts/*.js
-#   - 로고(assets/riboca-logo.png): 파비콘·apple-touch-icon·로그인 화면·상단 헤더 아이콘
+#   - 로고(assets/riboca-logo.png): 파비콘·apple-touch-icon·상단 헤더 아이콘
+#     (로그인 화면 상단의 큰 로고는 사용자 요청으로 제거 — 헤더의 작은 로고만 둡니다)
 #   - 색: 확정된 브랜드 팔레트를 CSS 변수로 덮어쓰기(원본 규칙은 그대로 두고 맨 뒤에서 재정의)
 #
 # [브랜드 팔레트]
@@ -71,12 +72,7 @@ HEADER_SVG = '''        <span class="brand-mark">
         </span>'''
 HEADER_SVG_NEW = '        <span class="brand-mark logo">' + logo_img(36) + '</span>'
 
-# ── 3. 로그인 화면 상단 로고(88~110px) ──────────────────────────────────────
-LOGIN_LOGO = f'<div class="login-logo">{logo_img(96)}</div>'
-
-LOGIN_ANCHORS = ('<div class="login-wrap">', '<div class="login-wrap" id="login-view">')
-
-# ── 4. 페이지별 색 덮어쓰기 ─────────────────────────────────────────────────
+# ── 3. 페이지별 색 덮어쓰기 ─────────────────────────────────────────────────
 BASE_ROOT = '''  color-scheme:light;
   --paper:#FBECDD;--card:#FFFFFF;--ink:#3B4042;--mute:#55595B;--line:#EFDBC7;
   --mint:#34CBD6;--mint-dk:#149BA6;--mint-bg:#E3F7F9;
@@ -87,8 +83,6 @@ BASE_ROOT = '''  color-scheme:light;
 
 LOGO_CSS = '''.brand-mark.logo{width:36px;height:36px;border-radius:11px;background:#fff;box-shadow:0 4px 10px rgba(85,89,91,.16);overflow:hidden;display:block;flex:none}
 .brand-mark.logo img{width:100%;height:100%;display:block;object-fit:cover}
-.login-logo{margin-bottom:-2px}
-.login-logo img{width:96px;height:96px;border-radius:24px;background:#fff;box-shadow:0 12px 26px rgba(85,89,91,.18);display:block}
 .login-wrap{min-height:0;overflow-y:auto}'''
 
 # 대여 앱(index) — 주 색은 리보카 Ride 아쿠아
@@ -226,6 +220,12 @@ BRAND_CSS = {'index.html': CSS_INDEX, 'supplier.html': CSS_SUPPLIER,
 
 PATCH = {
     'index.html': [
+        # 로그인 정보에 닉네임(선택) 칸 추가 — 이름·휴대폰·동네는 그대로 필수
+        ('''        <p>이름과 휴대폰 번호, 받으실 동네만 입력하면 바로 이용할 수 있어요.</p>
+        <label class="fld">이름<input id="auth-name" required placeholder="예: 정세훈"></label>''',
+         '''        <p>이름과 휴대폰 번호, 받으실 동네를 입력하면 바로 이용할 수 있어요. 닉네임은 인사말에 표시돼요.</p>
+        <label class="fld">이름<input id="auth-name" required placeholder="예: 정세훈"></label>
+        <label class="fld">닉네임 (선택)<input id="auth-nick" placeholder="예: 리보카맘 / 세훈아빠"></label>'''),
         ('<title>유모차·카시트 대여</title>',
          f'<title>리보카 RiBoCa · {TAGLINE}</title>'),
         ('<span class="brand-name">유모차·카시트 대여</span>',
@@ -311,6 +311,12 @@ PATCH = {
          '<div class="ph-hint">제품 전체 모습이 보이게 찍어 둔 사진을 올려 주세요. 유모차·카시트는 시트와 벨트가 함께 보이면 더 좋아요. 세척 전 상태를 남겨 두면 맡기고 받을 때 비교할 수 있어요.</div>'),
     ],
     'supplier.html': [
+        # 로그인 정보에 닉네임(선택) 칸 추가 — 이름·휴대폰·동네·계좌 흐름은 그대로
+        ('''      <p>휴대폰 번호와 수거 동네만 입력하면 바로 시작할 수 있어요.</p>
+      <label class="fld">이름<input id="auth-name" required placeholder="예: 정세훈"></label>''',
+         '''      <p>휴대폰 번호와 수거 동네를 입력하면 바로 시작할 수 있어요. 닉네임·정산 계좌는 선택이에요.</p>
+      <label class="fld">이름<input id="auth-name" required placeholder="예: 정세훈"></label>
+      <label class="fld">닉네임 (선택)<input id="auth-nick" placeholder="예: 리보카맘 / 세훈아빠"></label>'''),
         ('<title>내 유모차·카시트 올리기</title>',
          '<title>리보카 Share · 리보카 RiBoCa</title>'),
         ('<span class="brand-name">내 유모차·카시트 올리기</span>',
@@ -342,6 +348,10 @@ PATCH = {
          f'<div class="brand">{logo_img(34, "brand-mark logo")}리보카 {wordmark()} 관리자</div>'),
     ],
     'manager.html': [
+        # 매니저 로그인에도 닉네임(호칭, 선택) 칸 — 매칭은 이름·연락처 그대로
+        ('''      <label class="fld">연락처<input id="mgr-phone" type="tel" required placeholder="010-0000-0000"></label>''',
+         '''      <label class="fld">연락처<input id="mgr-phone" type="tel" required placeholder="010-0000-0000"></label>
+      <label class="fld">닉네임·호칭 (선택)<input id="mgr-nick" placeholder="예: 수거왕 · 비우면 이름으로 표시"></label>'''),
         ('<title>유모차·카시트 매니저</title>',
          f'<title>리보카 RiBoCa 매니저 · {TAGLINE}</title>'),
         ('<div class="brand"><span class="brand-dot"></span>유모차·카시트 매니저</div>',
@@ -365,13 +375,6 @@ def add_header_logo(page, text):
     return text
 
 
-def add_login_logo(text):
-    for anchor in LOGIN_ANCHORS:
-        if anchor in text:
-            return text.replace(anchor, anchor + '\n      ' + LOGIN_LOGO, 1)
-    return text
-
-
 def add_brand_css(page, text):
     css = BRAND_CSS[page]
     anchor = '</style>\n</head>'
@@ -385,5 +388,4 @@ def apply(page, text):
     for old, new in PATCH.get(page, []):
         text = _rep(text, old, new)
     text = add_header_logo(page, text)
-    text = add_login_logo(text)
     return add_brand_css(page, text)

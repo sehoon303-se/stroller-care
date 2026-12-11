@@ -293,8 +293,6 @@ body{background:#F1DFCB}
 /* 로고 */
 .brand-mark.logo{width:36px;height:36px;border-radius:11px;background:#fff;box-shadow:0 4px 10px rgba(85,89,91,.16);overflow:hidden;display:block;flex:none}
 .brand-mark.logo img{width:100%;height:100%;display:block;object-fit:cover}
-.login-logo{margin-bottom:-2px}
-.login-logo img{width:96px;height:96px;border-radius:24px;background:#fff;box-shadow:0 12px 26px rgba(85,89,91,.18);display:block}
 .login-wrap{min-height:0;overflow-y:auto}
 .brand-mark{background:var(--mint-dk);box-shadow:0 4px 10px rgba(20,155,166,.22)}
 .btn-primary,.login-btn,.cta{box-shadow:0 8px 18px rgba(20,155,166,.26)}
@@ -344,7 +342,6 @@ body{background:#F1DFCB}
       </div>
     </div>
     <div class="login-wrap">
-      <div class="login-logo"><img src="assets/riboca-logo.png" alt="리보카 RiBoCa" width="96" height="96" decoding="async"></div>
       <div>
         <span class="eyebrow"><i></i>RiBoCa · Care Rental</span>
         <h1 class="hello">타고, 뛰고, 깨끗하게.<br>리보카</h1>
@@ -352,8 +349,9 @@ body{background:#F1DFCB}
       </div>
       <form class="login-card" id="login-form">
         <h2>대여자 로그인</h2>
-        <p>이름과 휴대폰 번호, 받으실 동네만 입력하면 바로 이용할 수 있어요.</p>
+        <p>이름과 휴대폰 번호, 받으실 동네를 입력하면 바로 이용할 수 있어요. 닉네임은 인사말에 표시돼요.</p>
         <label class="fld">이름<input id="auth-name" required placeholder="예: 정세훈"></label>
+        <label class="fld">닉네임 (선택)<input id="auth-nick" placeholder="예: 리보카맘 / 세훈아빠"></label>
         <label class="fld">휴대폰 번호<input id="auth-phone" type="tel" required placeholder="010-0000-0000"></label>
         <label class="fld">배송·회수 동네<input id="auth-area" required placeholder="예: 창원 의창구 팔용동"></label>
         <button type="submit" class="login-btn">로그인하고 대여 시작하기</button>
@@ -735,7 +733,8 @@ async function load() {
 
 /* ── 렌더: 홈 ── */
 function renderHome() {
-  if (auth && auth.name) $('renter-chip').textContent = `${auth.name} 님 · ${auth.area}`;
+  const who = (auth && (auth.nickname || auth.name)) || '';
+  if (auth && auth.name) $('renter-chip').textContent = `${who} 님 · ${auth.area}`;
   $('ask-line').innerHTML = LINES.map(l => `<button class="pill ${line === l.id ? 'on' : ''}" style="min-height:48px;font-size:12px;padding:6px 3px${l.id === '전체' ? ';grid-column:1/-1' : ''}" data-line="${l.id}"><b style="font-weight:700">${l.name}</b><span>${l.sub}</span></button>`).join('');
   const chipCats = line === '리보카 Bounce' ? ['전체'].concat(BOUNCE_CATS) : RIDE_CATS;
   if (chipCats.indexOf(askCat) < 0) askCat = '전체';
@@ -1091,20 +1090,22 @@ document.addEventListener('click', async e => {
 });
 
 /* ── 로그인 ── */
-async function doLogin(name, phone, area) {
+async function doLogin(name, phone, area, nickname) {
   try {
     const row = await SC.findPerson('renters', phone);
+    const nick = String(nickname || (row && row.nickname) || '').trim();
     if (row) {
       await SC.update('renters', row.id, { name: name, area: area });
-      auth = { name: name, phone: phone, area: area, id: row.id };
+      auth = { name: name, phone: phone, area: area, nickname: nick, id: row.id };
     } else {
       const row2 = await SC.insert('renters', { id: uid('u'), name: name, phone: phone, area: area, history: '신규 가입', status: '신규', cls: 'b-wait' });
-      auth = { name: name, phone: phone, area: area, id: row2 ? row2.id : '' };
+      auth = { name: name, phone: phone, area: area, nickname: nick, id: row2 ? row2.id : '' };
     }
     saveAuth();
+    if (nick && auth.id) SC.saveNickname('renters', auth.id, nick).catch(() => { });   /* DB에 컬럼이 있으면 함께 저장 */
     await load();
     go('home');
-    toast(`${name} 님으로 로그인했어요!`);
+    toast(`${nick || name} 님으로 로그인했어요!`);
   } catch (e) {
     console.error(e);
     toast('로그인 정보를 저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
@@ -1112,11 +1113,12 @@ async function doLogin(name, phone, area) {
 }
 $('login-form').addEventListener('submit', e => {
   e.preventDefault();
-  const name = $('auth-name').value.trim(), phone = $('auth-phone').value.trim(), area = $('auth-area').value.trim();
+  const name = $('auth-name').value.trim(), phone = $('auth-phone').value.trim();
+  const area = $('auth-area').value.trim(), nickname = ($('auth-nick').value || '').trim();
   if (!name || !phone || !area) return;
-  doLogin(name, phone, area);
+  doLogin(name, phone, area, nickname);
 });
-$('demo-login-btn').addEventListener('click', () => { doLogin('정세훈', '010-8858-0399', '창원 의창구 팔용동'); });
+$('demo-login-btn').addEventListener('click', () => { doLogin('정세훈', '010-8858-0399', '창원 의창구 팔용동', '세훈아빠'); });
 $('q-search').addEventListener('input', e => { query = e.target.value; renderHome(); });
 $('pay-add-form').addEventListener('submit', e => {
   e.preventDefault(); const name = $('pay-new-name').value.trim(); if (!name) return;

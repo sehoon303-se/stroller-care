@@ -197,6 +197,24 @@ window.SC = (function () {
   function notifyStatus() { if (statusFn) try { statusFn(st.rt); } catch (e) {} }
   function onStatus(fn) { statusFn = fn; notifyStatus(); }
 
+  /* ---------- 닉네임(호칭) ----------
+     nickname 컬럼이 있으면 DB에도 같이 저장하고, 없으면(스키마 미적용) 조용히 건너뜁니다.
+     화면 표시는 localStorage 세션 값으로 항상 동작하므로 로그인 흐름은 그대로입니다. */
+  let nickState = '';   /* '' 모름 · 'ok' 컬럼 있음 · 'none' 컬럼 없음 */
+  async function saveNickname(table, id, nickname) {
+    const nick = String(nickname == null ? '' : nickname).trim();
+    if (!id || !nick || nickState === 'none') return false;
+    try {
+      await rest(table + '?id=eq.' + encodeURIComponent(id) + '&select=id,nickname',
+        { method: 'PATCH', body: { nickname: nick }, headers: { Prefer: 'return=representation' } });
+      nickState = 'ok';
+      return true;
+    } catch (e) {
+      if (/nickname/i.test(String((e && e.message) || e))) nickState = 'none';
+      return false;
+    }
+  }
+
   /* ---------- 공통 로그인(전화번호 기준 upsert) ---------- */
   async function findPerson(table, phone) {
     const rows = await list(table);
@@ -208,7 +226,7 @@ window.SC = (function () {
     SB_URL, BUCKET, TABLES, st,
     init: pickKey, list, insert, update, remove, upsert,
     uploadBlob, uploadDataUrl, readPhoto, photos,
-    watch, onStatus, findPerson,
+    watch, onStatus, findPerson, saveNickname,
     won, num, esc, uid, nowISO, today, pad2,
     payroll, toMin, fmtMin, effEndMin, WAGE,
     lastError: () => st.lastErr

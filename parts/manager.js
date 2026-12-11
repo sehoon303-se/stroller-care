@@ -36,10 +36,10 @@ async function load() {
     lastSig = sig;
     S.items = items.map(r => Object.assign({}, r, { year: r.model_year, checks: r.checks || [], staffChecks: r.staff_checks || [], staffDone: !!r.staff_done, photos: r.photos || [] }));
     S.rentals = rentals;
-    S.managers = managers.map(r => ({ id: r.id, name: r.name, phone: r.phone, role: r.role, bank: r.bank, start: r.work_start, end: r.work_end, extMin: r.ext_min || 0, bonus: r.bonus || 0 }));
+    S.managers = managers.map(r => ({ id: r.id, name: r.name, phone: r.phone, role: r.role, bank: r.bank, start: r.work_start, end: r.work_end, extMin: r.ext_min || 0, bonus: r.bonus || 0, nickname: r.nickname || '' }));
     if (auth && auth.name) {
       const me = myManager();
-      if (me) { auth.start = me.start; auth.end = me.end; auth.extMin = me.extMin; auth.bonus = me.bonus; auth.role = me.role; auth.id = me.id; saveAuth(); }
+      if (me) { auth.start = me.start; auth.end = me.end; auth.extMin = me.extMin; auth.bonus = me.bonus; auth.role = me.role; auth.id = me.id; auth.nickname = auth.nickname || me.nickname || ''; saveAuth(); }
     }
     render();
   } catch (e) {
@@ -49,6 +49,8 @@ async function load() {
 }
 
 const myManager = () => S.managers.find(m => m.name === (auth && auth.name)) || (auth ? { name: auth.name, start: auth.start || '09:00', end: auth.end || '18:00', extMin: auth.extMin || 0, bonus: auth.bonus || 0 } : null);
+/* 화면에 보이는 호칭: 닉네임이 있으면 닉네임, 없으면 이름 */
+const myNick = () => (auth && (auth.nickname || auth.name)) || '';
 
 function checkWindow(h) {
   const now = new Date(), cur = now.getHours() * 60 + now.getMinutes();
@@ -87,7 +89,7 @@ function render() {
   const h = { start: me.start, end: me.end, extMin: me.extMin, bonus: me.bonus };
   const w = checkWindow(h);
   if (!w.open) {
-    $('staff-body').innerHTML = `<div class="mgr-chip">${esc(auth.name)} 매니저 · ${esc(auth.phone || '')}</div>
+    $('staff-body').innerHTML = `<div class="mgr-chip">${esc(myNick())} 매니저 · ${esc(auth.phone || '')}</div>
     <div class="lock-box">
       <h3>🔒 업무 시간이 아닙니다</h3>
       <p>매니저 앱은 설정된 업무시간 <b>10분 전 ~ 종료 10분 후</b>에만 열리며, 그 외 시간에는 사용할 수 없어요.</p>
@@ -101,7 +103,7 @@ function render() {
   const finished = mine.filter(t => t.done);
   const pay = SC.payroll(h, true);
 
-  let html = `<div class="mgr-chip">${esc(auth.name)} 매니저 · ${esc(h.start)}~${esc(pay.effEnd)} (사용 가능 ${esc(w.winStr)})</div>
+  let html = `<div class="mgr-chip">${esc(myNick())} 매니저 · ${esc(h.start)}~${esc(pay.effEnd)} (사용 가능 ${esc(w.winStr)})</div>
   <div class="kpi-grid">
     <div class="kpi"><span>남은 업무</span><b>${todo.length}건</b></div>
     <div class="kpi"><span>완료</span><b>${finished.length}건</b></div>
@@ -153,7 +155,7 @@ function render() {
 }
 
 /* ── 로그인 ── */
-async function doLogin(name, phone) {
+async function doLogin(name, phone, nickname) {
   try {
     const rows = await SC.list('managers', 'created_at.desc,id.desc');
     const norm = String(phone || '').replace(/[^0-9]/g, '');
@@ -163,17 +165,20 @@ async function doLogin(name, phone) {
       toast('관리자 앱에 등록된 매니저가 아니에요. 이름·연락처를 확인해 주세요.');
       return;
     }
-    auth = { name: me.name, phone: me.phone, id: me.id, start: me.work_start, end: me.work_end, extMin: me.ext_min || 0, bonus: me.bonus || 0 };
+    const nick = String(nickname || me.nickname || '').trim();   /* 호칭은 표시용 — 매칭은 이름·연락처 그대로 */
+    auth = { name: me.name, phone: me.phone, id: me.id, start: me.work_start, end: me.work_end, extMin: me.ext_min || 0, bonus: me.bonus || 0, nickname: nick };
     saveAuth(); openId = null;
+    if (nick) SC.saveNickname('managers', me.id, nick).catch(() => { });   /* DB에 컬럼이 있으면 함께 저장 */
     await load();
-    toast(`${name} 매니저로 로그인했어요!`);
+    toast(`${nick || name} 매니저로 로그인했어요!`);
   } catch (e) { console.error(e); toast('로그인하지 못했어요. 잠시 뒤 다시 시도해 주세요.'); }
 }
 $('login-form').addEventListener('submit', e => {
   e.preventDefault();
   const name = $('mgr-name').value.trim(), phone = $('mgr-phone').value.trim();
+  const nickname = ($('mgr-nick').value || '').trim();
   if (!name || !phone) return;
-  doLogin(name, phone);
+  doLogin(name, phone, nickname);
 });
 $('logout-btn').addEventListener('click', () => { auth = null; openId = null; saveAuth(); render(); toast('로그아웃했어요.'); });
 $('reset-btn').addEventListener('click', async () => { await load(); toast('서버의 최신 업무로 새로 불러왔어요.'); });

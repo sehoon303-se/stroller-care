@@ -10,10 +10,10 @@
 
 | 앱 | URL | 로그인 |
 | --- | --- | --- |
-| 대여자 (리보카 Ride·Bounce·Care) | https://sehoon303-se.github.io/stroller-care/ | 이름·휴대폰·동네 (또는 테스트 계정 버튼) |
-| 공급자 (리보카 Share · 리보카 RiBoCa) | https://sehoon303-se.github.io/stroller-care/supplier.html | 이름·휴대폰·동네·정산계좌 |
+| 대여자 (리보카 Ride·Bounce·Care) | https://sehoon303-se.github.io/stroller-care/ | 이름·휴대폰·동네 (+닉네임 선택, 또는 테스트 계정 버튼) |
+| 공급자 (리보카 Share · 리보카 RiBoCa) | https://sehoon303-se.github.io/stroller-care/supplier.html | 이름·휴대폰·동네·정산계좌 (+닉네임 선택) |
 | 관리자 | https://sehoon303-se.github.io/stroller-care/admin.html | 로그인 없음 |
-| 매니저 (현장) | https://sehoon303-se.github.io/stroller-care/manager.html | 관리자가 등록한 이름·연락처 |
+| 매니저 (현장) | https://sehoon303-se.github.io/stroller-care/manager.html | 관리자가 등록한 이름·연락처 (+닉네임·호칭 선택) |
 
 데모 계정
 
@@ -36,7 +36,8 @@
 - 상호는 항상 `리보카 RiBoCa` 로 쓰고, 대문자 **R·B·C** 를 브랜드 색으로 강조합니다.
 - 이름 옆에는 설명 문구 `아이 탈것·놀이기구 케어 렌탈` 을 함께 둡니다.
 - 슬로건: `타고, 뛰고, 깨끗하게. 리보카`
-- 로고: `assets/riboca-logo.png` (최종 확정본 512px · webp · apple-touch-icon 동봉) — 파비콘, 로그인 화면 96px, 상단 헤더 34~36px
+- 로고: `assets/riboca-logo.png` (최종 확정본 512px · webp · apple-touch-icon 동봉) — 파비콘, 상단 헤더 34~36px (로그인 화면 상단의 큰 96px 로고는 2026-12-12 사용자 요청으로 제거)
+- 닉네임: 로그인 시 선택 입력. 화면에는 닉네임(없으면 이름)이 표시되고, 세션(`localStorage`)에 저장됩니다. `schema.sql` 13번 블록(`nickname` 컬럼)을 실행한 DB에서는 함께 저장되어 관리자 회원 목록에도 보입니다.
 
 ## 브랜드 색
 
