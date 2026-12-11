@@ -4,6 +4,15 @@
    - supabase-js가 로드되어 있으면 Realtime 구독, 아니면 자동 새로고침(polling)
    - service_role 키는 절대 사용하지 않음 (공개 키만)
    ===================================================================== */
+/* 진단용: 페이지에서 난 오류를 모아 둡니다(콘솔 확인용). */
+window.__SC_ERRORS = window.__SC_ERRORS || [];
+window.addEventListener('error', function (e) {
+  try { window.__SC_ERRORS.push(String(e.message || e.type) + ' @ ' + (e.filename || '') + ':' + (e.lineno || 0)); } catch (x) { }
+});
+window.addEventListener('unhandledrejection', function (e) {
+  try { window.__SC_ERRORS.push('promise: ' + ((e.reason && (e.reason.message || e.reason)) || 'unknown')); } catch (x) { }
+});
+
 window.SC = (function () {
   const SB_URL = 'https://aliwmffcigzsqixtskpe.supabase.co';
   const KEY_PUB = 'sb_publishable_bZRQsZW-37LByNVpvUTHUQ_FEMNEWAI';
