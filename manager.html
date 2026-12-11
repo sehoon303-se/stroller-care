@@ -136,7 +136,7 @@ function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on
 
 async function load() {
   try {
-    const [items, rentals, managers] = await Promise.all([SC.list('items', 'created_at'), SC.list('rentals', 'created_at'), SC.list('managers', 'created_at')]);
+    const [items, rentals, managers] = await Promise.all([SC.list('items', 'created_at.desc,id.desc'), SC.list('rentals', 'created_at.desc,id.desc'), SC.list('managers', 'created_at.desc,id.desc')]);
     const sig = JSON.stringify([items, rentals, managers]);
     if (sig === lastSig && booted) return;
     lastSig = sig;
@@ -261,7 +261,7 @@ function render() {
 /* ── 로그인 ── */
 async function doLogin(name, phone) {
   try {
-    const rows = await SC.list('managers', 'created_at');
+    const rows = await SC.list('managers', 'created_at.desc,id.desc');
     const norm = String(phone || '').replace(/[^0-9]/g, '');
     const me = rows.find(r => r.name === name && String(r.phone || '').replace(/[^0-9]/g, '') === norm)
       || rows.find(r => r.name === name);

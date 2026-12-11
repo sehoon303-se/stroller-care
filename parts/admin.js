@@ -24,9 +24,9 @@ function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on
 async function load() {
   try {
     const [items, rentals, wash, wanted, suppliers, renters, managers, plan] = await Promise.all([
-      SC.list('items', 'created_at'), SC.list('rentals', 'created_at'), SC.list('wash_orders', 'created_at'),
-      SC.list('wanted_reqs', 'created_at'), SC.list('suppliers', 'created_at'), SC.list('renters', 'created_at'),
-      SC.list('managers', 'created_at'), SC.list('pickle_plan', 'sort')
+      SC.list('items', 'created_at.desc,id.desc'), SC.list('rentals', 'created_at.desc,id.desc'), SC.list('wash_orders', 'created_at.desc,id.desc'),
+      SC.list('wanted_reqs', 'created_at.desc,id.desc'), SC.list('suppliers', 'created_at.desc,id.desc'), SC.list('renters', 'created_at.desc,id.desc'),
+      SC.list('managers', 'created_at.desc,id.desc'), SC.list('pickle_plan', 'sort.asc,id.asc')
     ]);
     const sig = JSON.stringify([items, rentals, wash, wanted, suppliers, renters, managers, plan]);
     if (sig === lastSig && booted) return;   /* 바뀐 게 없으면 다시 그리지 않음(탭 클릭 씹힘 방지) */

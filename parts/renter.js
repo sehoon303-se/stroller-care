@@ -74,7 +74,7 @@ const mapWash = r => ({ id: r.id, itemLabel: r.item_label, wayLabel: r.way_label
 
 async function load() {
   try {
-    const [items, rentals, wash] = await Promise.all([SC.list('items', 'created_at'), SC.list('rentals', 'created_at'), SC.list('wash_orders', 'created_at')]);
+    const [items, rentals, wash] = await Promise.all([SC.list('items', 'created_at.desc,id.desc'), SC.list('rentals', 'created_at.desc,id.desc'), SC.list('wash_orders', 'created_at.desc,id.desc')]);
     const sig = JSON.stringify([items, rentals, wash]);
     if (sig === lastSig && booted) return;   /* 바뀐 게 없으면 다시 그리지 않음(탭 클릭 씹힘 방지) */
     lastSig = sig;

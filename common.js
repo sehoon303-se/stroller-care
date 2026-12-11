@@ -64,7 +64,7 @@ window.SC = (function () {
     st.lastOk = Date.now();
     return txt ? JSON.parse(txt) : null;
   }
-  const list = (table, order) => rest(table + qs(order ? { select: '*', order: order + '.asc' } : { select: '*' }));
+  const list = (table, order) => rest(table + qs({ select: '*', order: order || 'id.asc' }));
   const insert = (table, row) => rest(table + '?select=*', { method: 'POST', body: row, headers: { Prefer: 'return=representation' } }).then(rows => rows && rows[0]);
   const update = (table, id, patch) => rest(table + '?id=eq.' + encodeURIComponent(id) + '&select=*', { method: 'PATCH', body: patch, headers: { Prefer: 'return=representation' } }).then(rows => rows && rows[0]);
   const remove = (table, id) => rest(table + '?id=eq.' + encodeURIComponent(id), { method: 'DELETE' });

@@ -269,7 +269,7 @@ const myItems = () => S.items.filter(it => (auth && auth.id && it.supplier_id ==
 
 async function load() {
   try {
-    const [items, rentals] = await Promise.all([SC.list('items', 'created_at'), SC.list('rentals', 'created_at')]);
+    const [items, rentals] = await Promise.all([SC.list('items', 'created_at.desc,id.desc'), SC.list('rentals', 'created_at.desc,id.desc')]);
     const sig = JSON.stringify([items, rentals]);
     if (sig === lastSig && booted) return;
     lastSig = sig;
