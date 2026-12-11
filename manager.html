@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>유모차·카시트 매니저</title>
+<style>
+:root{
+  color-scheme:light;
+  --paper:#F5F3EE;--card:#FFFFFF;--ink:#181A16;--mute:#626260;--line:#DFDAD0;
+  --accent:#294521;--accent-bg:#E8EFE6;--warn:#7E7B50;--warn-bg:#F1EFE4;
+  --r:16px;--r2:20px;--sh:0 4px 16px rgba(24,26,22,.05);
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+html,body{margin:0;padding:0;height:100%}
+body{background:#DDD7CA;color:var(--ink);font:14.5px/1.5 Pretendard,system-ui,-apple-system,sans-serif}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+a{text-decoration:none}
+.app{width:100%;max-width:460px;min-height:100dvh;margin:0 auto;display:flex;flex-direction:column;background:var(--paper);box-shadow:0 0 32px rgba(24,26,22,.06)}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;letter-spacing:-.02em}
+.brand-dot{width:9px;height:9px;border-radius:50%;background:var(--accent)}
+.top-acts{display:flex;align-items:center;gap:6px}
+.ghost{height:30px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:11.5px;font-weight:600;color:var(--mute)}
+
+/* 로그인 */
+.login-wrap{flex:1;display:flex;flex-direction:column;justify-content:center;padding:18px 16px calc(32px + env(safe-area-inset-bottom));gap:14px}
+.login-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r2);padding:20px 18px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--sh)}
+.login-card h2{margin:0;font-size:20px;font-weight:800;letter-spacing:-.02em}
+.login-card p{margin:0;font-size:12.5px;color:var(--mute);line-height:1.5}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:11.5px;font-weight:600;color:var(--mute)}
+.fld input{height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:14.5px;color:var(--ink);background:#FAF9F6;width:100%;outline:0}
+.fld input:focus{border-color:var(--accent);background:#fff}
+.login-btn{height:48px;border-radius:14px;background:var(--ink);color:#fff;font-weight:700;font-size:15px}
+.demo-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.demo-btn{height:38px;border-radius:11px;background:var(--accent-bg);border:1px solid var(--accent);color:var(--accent);font-weight:700;font-size:12.5px}
+
+.scroll{flex:1;overflow-y:auto;padding:2px 16px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:11px;-webkit-overflow-scrolling:touch}
+.mgr-chip{display:inline-flex;align-items:center;gap:6px;background:var(--accent-bg);border:1px solid var(--accent);color:var(--accent);border-radius:999px;padding:4px 11px;font-size:12px;font-weight:700;align-self:flex-start}
+
+.kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 10px;display:flex;flex-direction:column;gap:2px}
+.kpi span{font-size:11px;color:var(--mute);font-weight:600}
+.kpi b{font:700 15.5px var(--mono);color:var(--ink)}
+.kpi.acc b{color:var(--accent)}
+
+.sec-t{font-size:12.5px;font-weight:700;color:var(--mute);padding:4px 2px 0;display:flex;justify-content:space-between}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:13px 14px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:9px}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left}
+.card-l{display:flex;flex-direction:column;gap:2px;min-width:0}
+.card-title{font-weight:700;font-size:14.5px;letter-spacing:-.015em}
+.card-sub{font-size:12px;color:var(--mute)}
+.badge{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.b-wait{background:var(--warn-bg);color:var(--warn)}
+.b-go{background:var(--accent-bg);color:var(--accent)}
+
+.detail-body{border-top:1px dashed var(--line);padding-top:10px;display:flex;flex-direction:column;gap:8px}
+.cust-box{background:#FAF9F6;border:1px solid var(--line);border-radius:12px;padding:10px 11px;display:flex;flex-direction:column;gap:4px;font-size:12.5px}
+.cust-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.call-btn{display:inline-flex;align-items:center;gap:4px;background:var(--accent-bg);border:1px solid var(--accent);color:var(--accent);border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:700}
+.dir-box{background:var(--warn-bg);border-left:3px solid var(--warn);border-radius:8px;padding:8px 10px;font-size:12px;color:var(--ink);line-height:1.45}
+.dir-box b{display:block;font-size:11px;color:var(--warn);margin-bottom:2px}
+.ck{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:4px 2px;cursor:pointer}
+.ck input{width:17px;height:17px;accent-color:var(--accent);flex:none}
+.act{height:42px;border-radius:12px;background:var(--accent);color:#fff;font-weight:700;font-size:13.5px;width:100%;display:grid;place-items:center}
+.act:disabled{opacity:.35;cursor:not-allowed}
+.notify-btn{height:46px;border-radius:14px;background:var(--ink);color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px;margin-top:4px;box-shadow:0 8px 18px rgba(24,26,22,.16)}
+.empty{text-align:center;padding:24px 16px;color:var(--mute);font-size:13px;background:var(--card);border:1px dashed var(--line);border-radius:var(--r)}
+.lock-box{background:var(--card);border:2px solid #D9383A;border-radius:var(--r2);padding:24px 18px;text-align:center;display:flex;flex-direction:column;gap:8px;margin-top:16px;box-shadow:var(--sh)}
+.lock-box h3{margin:0;font-size:18px;font-weight:800;color:#D9383A}
+.lock-box p{margin:0;font-size:13px;color:var(--mute);line-height:1.55}
+.lock-time{font:700 14px var(--mono);color:var(--ink);background:#FAF9F6;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-top:4px}
+.toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;z-index:70;transition:transform .25s ease;pointer-events:none}
+.toast.on{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand"><span class="brand-dot"></span>유모차·카시트 매니저</div>
+    <div class="top-acts">
+      <button class="ghost" id="reset-btn" style="display:none">초기화</button>
+      <button class="ghost" id="logout-btn" style="display:none">로그아웃</button>
+    </div>
+  </div>
+
+  <div class="login-wrap" id="login-view">
+    <form class="login-card" id="login-form">
+      <h2>매니저 로그인</h2>
+      <p>관리자 앱에 등록된 이름과 연락처로 로그인하면 내게 배정된 업무만 볼 수 있어요.</p>
+      <label class="fld">매니저 이름<input id="mgr-name" required placeholder="예: 김수거"></label>
+      <label class="fld">연락처<input id="mgr-phone" type="tel" required placeholder="010-0000-0000"></label>
+      <button type="submit" class="login-btn">로그인하기</button>
+      <div class="demo-row">
+        <button type="button" class="demo-btn" data-demo="김수거" data-phone="010-2211-3344">김수거 (09~18시)</button>
+        <button type="button" class="demo-btn" data-demo="이케어" data-phone="010-5566-7788">이케어 (10~21시)</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="scroll" id="staff-body" style="display:none"></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="common.js"></script>
+<script>
+/* =====================================================================
+   매니저 앱 (manager.html) — Supabase 연동판
+   관리자가 배정한 업무·업무시간·연장·급여가 DB에서 그대로 내려옵니다.
+   ===================================================================== */
+{
+const AUTH_KEY = 'stroller-staff-auth-v1';
+const $ = id => document.getElementById(id);
+const esc = SC.esc, won = SC.won, num = SC.num;
+const KIND = { pickup: '수거', inspect: '검수', wash: '세척', ship: '출고' };
+const CHECKS = {
+  pickup: ['고객 연락 및 방문 시간 확인', '제품 외관·부품 수거 확인'],
+  ship: ['케어 완료 라벨 확인', '대여자 전달 및 서명'],
+  inspect: ['프레임·바퀴·브레이크 점검', '안전벨트·접이 상태 확인', 'A/B/C 등급 기록'],
+  wash: ['시트 분리 및 세탁', '프레임 고온 스팀·UV-C 살균', '건조 및 재조립']
+};
+const WORK = ['pickup', 'inspect', 'wash', 'ship'];
+
+let auth = null;
+try { auth = JSON.parse(localStorage.getItem(AUTH_KEY)); } catch (e) { }
+const saveAuth = () => { try { if (auth) localStorage.setItem(AUTH_KEY, JSON.stringify(auth)); else localStorage.removeItem(AUTH_KEY); } catch (e) { } };
+
+const S = { items: [], rentals: [], managers: [] };
+let openId = null, saving = false;
+
+function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2200); }
+
+async function load() {
+  try {
+    const [items, rentals, managers] = await Promise.all([SC.list('items', 'created_at'), SC.list('rentals', 'created_at'), SC.list('managers', 'created_at')]);
+    S.items = items.map(r => Object.assign({}, r, { year: r.model_year, checks: r.checks || [], staffChecks: r.staff_checks || [], staffDone: !!r.staff_done, photos: r.photos || [] }));
+    S.rentals = rentals;
+    S.managers = managers.map(r => ({ id: r.id, name: r.name, phone: r.phone, role: r.role, bank: r.bank, start: r.work_start, end: r.work_end, extMin: r.ext_min || 0, bonus: r.bonus || 0 }));
+    if (auth && auth.name) {
+      const me = myManager();
+      if (me) { auth.start = me.start; auth.end = me.end; auth.extMin = me.extMin; auth.bonus = me.bonus; auth.role = me.role; auth.id = me.id; saveAuth(); }
+    }
+    render();
+  } catch (e) {
+    console.error(e);
+    toast('서버에서 업무를 못 불러왔어요. 잠시 뒤 다시 열어 주세요.');
+  }
+}
+
+const myManager = () => S.managers.find(m => m.name === (auth && auth.name)) || (auth ? { name: auth.name, start: auth.start || '09:00', end: auth.end || '18:00', extMin: auth.extMin || 0, bonus: auth.bonus || 0 } : null);
+
+function checkWindow(h) {
+  const now = new Date(), cur = now.getHours() * 60 + now.getMinutes();
+  const s = SC.toMin(h.start) - 10, e = SC.effEndMin(h) + 10;
+  const open = s <= e ? (cur >= s && cur <= e) : (cur >= s || cur <= e);
+  return { open: open, curStr: SC.fmtMin(cur), winStr: `${SC.fmtMin(s)} ~ ${SC.fmtMin(e)}` };
+}
+
+function buildTask(it) {
+  const openRental = S.rentals.find(r => r.item_id === it.id && r.open);
+  const isShip = it.status === 'ship';
+  const customer = isShip && openRental ? openRental.renter : (it.owner || '고객');
+  const phone = isShip && openRental ? openRental.renter_phone : (it.phone || '');
+  const place = isShip && openRental ? (openRental.renter_area || it.area) : (it.area || '케어센터');
+  return {
+    id: it.id, kind: KIND[it.status] || '업무', status: it.status,
+    title: `${it.brand} ${it.model} ${KIND[it.status] || ''}`.trim(),
+    customer: customer, phone: phone, place: place,
+    detail: `${it.cat} · ${it.year || ''}년식 · ${num(it.day)}원/일`,
+    note: it.note || '',
+    checks: CHECKS[it.status] || ['업무 확인'],
+    doneIdx: it.staffChecks || [],
+    done: it.staffDone
+  };
+}
+
+function render() {
+  const logged = !!(auth && auth.name);
+  $('login-view').style.display = logged ? 'none' : 'flex';
+  $('staff-body').style.display = logged ? 'flex' : 'none';
+  $('reset-btn').style.display = logged ? 'inline-block' : 'none';
+  $('logout-btn').style.display = logged ? 'inline-block' : 'none';
+  if (!logged) return;
+
+  const me = myManager();
+  const h = { start: me.start, end: me.end, extMin: me.extMin, bonus: me.bonus };
+  const w = checkWindow(h);
+  if (!w.open) {
+    $('staff-body').innerHTML = `<div class="mgr-chip">${esc(auth.name)} 매니저 · ${esc(auth.phone || '')}</div>
+    <div class="lock-box">
+      <h3>🔒 업무 시간이 아닙니다</h3>
+      <p>매니저 앱은 설정된 업무시간 <b>10분 전 ~ 종료 10분 후</b>에만 열리며, 그 외 시간에는 사용할 수 없어요.</p>
+      <div class="lock-time">업무시간: ${esc(h.start)} ~ ${esc(h.end)}${h.extMin ? ` (연장 +${h.extMin / 60}h)` : ''}<br>사용 가능: ${esc(w.winStr)} (현재 ${esc(w.curStr)})</div>
+    </div>`;
+    return;
+  }
+
+  const mine = S.items.filter(it => it.assignee === auth.name && WORK.includes(it.status)).map(buildTask);
+  const todo = mine.filter(t => !t.done);
+  const finished = mine.filter(t => t.done);
+  const pay = SC.payroll(h, true);
+
+  let html = `<div class="mgr-chip">${esc(auth.name)} 매니저 · ${esc(h.start)}~${esc(pay.effEnd)} (사용 가능 ${esc(w.winStr)})</div>
+  <div class="kpi-grid">
+    <div class="kpi"><span>남은 업무</span><b>${todo.length}건</b></div>
+    <div class="kpi"><span>완료</span><b>${finished.length}건</b></div>
+    <div class="kpi acc"><span>예상 실수령</span><b>${won(pay.netPay)}</b></div>
+  </div>`;
+
+  html += `<div class="sec-t">내게 배정된 업무 <span>${todo.length}건</span></div>`;
+  if (todo.length) {
+    html += todo.map(t => {
+      const isOpen = openId === t.id;
+      const checked = (t.doneIdx || []).filter(Boolean).length;
+      const ready = checked === t.checks.length;
+      return `<div class="card">
+        <button class="card-head" data-open="${t.id}">
+          <div class="card-l">
+            <div class="card-title">${esc(t.title)}</div>
+            <div class="card-sub">${esc(t.place)} · ${checked}/${t.checks.length}</div>
+          </div>
+          <span class="badge b-wait">${esc(t.kind)}</span>
+        </button>
+        ${isOpen ? `<div class="detail-body">
+          <div class="cust-box">
+            <div class="cust-row"><b>${esc(t.customer || '고객')}</b>${t.phone ? `<a class="call-btn" href="tel:${esc(String(t.phone).replace(/[^0-9+]/g, ''))}">📞 ${esc(t.phone)}</a>` : ''}</div>
+            <div>주소/위치: ${esc(t.place)}</div>
+            ${t.detail ? `<div>제품 상세: ${esc(t.detail)}</div>` : ''}
+          </div>
+          ${t.note ? `<div class="dir-box"><b>관리자 세부 지시사항</b>${esc(t.note)}</div>` : ''}
+          ${t.checks.map((c, k) => `<label class="ck"><input type="checkbox" data-ck="${t.id}" data-k="${k}" ${(t.doneIdx && t.doneIdx[k]) ? 'checked' : ''}><span>${esc(c)}</span></label>`).join('')}
+          <button class="act" data-done="${t.id}" ${ready ? '' : 'disabled'}>${ready ? '업무 완료 · 관리자 보고 준비' : '체크리스트를 모두 완료해 주세요'}</button>
+        </div>` : ''}
+      </div>`;
+    }).join('');
+  } else {
+    html += `<div class="empty">배정된 업무가 아직 없거나 모두 완료했어요!</div>`;
+  }
+
+  if (finished.length) {
+    html += `<div class="sec-t">완료됨 · 관리자 보고 <span>${finished.length}건</span></div>`;
+    html += finished.map(t => `<div class="card">
+      <div class="card-head">
+        <div class="card-l"><div class="card-title">${esc(t.title)}</div><div class="card-sub">${esc(t.place)}</div></div>
+        <span class="badge b-go">완료</span>
+      </div>
+    </div>`).join('');
+    html += `<button class="notify-btn" data-notify="1">관리자에게 완료 알림 보내기</button>`;
+  }
+
+  $('staff-body').innerHTML = html;
+}
+
+/* ── 로그인 ── */
+async function doLogin(name, phone) {
+  try {
+    const rows = await SC.list('managers', 'created_at');
+    const norm = String(phone || '').replace(/[^0-9]/g, '');
+    const me = rows.find(r => r.name === name && String(r.phone || '').replace(/[^0-9]/g, '') === norm)
+      || rows.find(r => r.name === name);
+    if (!me) {
+      toast('관리자 앱에 등록된 매니저가 아니에요. 이름·연락처를 확인해 주세요.');
+      return;
+    }
+    auth = { name: me.name, phone: me.phone, id: me.id, start: me.work_start, end: me.work_end, extMin: me.ext_min || 0, bonus: me.bonus || 0 };
+    saveAuth(); openId = null;
+    await load();
+    toast(`${name} 매니저로 로그인했어요!`);
+  } catch (e) { console.error(e); toast('로그인하지 못했어요. 잠시 뒤 다시 시도해 주세요.'); }
+}
+$('login-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('mgr-name').value.trim(), phone = $('mgr-phone').value.trim();
+  if (!name || !phone) return;
+  doLogin(name, phone);
+});
+$('logout-btn').addEventListener('click', () => { auth = null; openId = null; saveAuth(); render(); toast('로그아웃했어요.'); });
+$('reset-btn').addEventListener('click', async () => { await load(); toast('서버의 최신 업무로 새로 불러왔어요.'); });
+
+document.addEventListener('change', async e => {
+  const c = e.target;
+  if (!(c.dataset && c.dataset.ck)) return;
+  const it = S.items.find(x => x.id === c.dataset.ck); if (!it) return;
+  const arr = (it.staffChecks || []).slice(); arr[+c.dataset.k] = c.checked;
+  try { await SC.update('items', it.id, { staff_checks: arr }); await load(); }
+  catch (err) { toast('체크 상태를 저장하지 못했어요.'); }
+});
+
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.demo) { doLogin(d.demo, d.phone); return; }
+  if (d.open) { openId = openId === d.open ? null : d.open; render(); return; }
+  if (d.done) {
+    if (saving) return; saving = true; b.disabled = true;
+    try { await SC.update('items', d.done, { staff_done: true }); openId = null; await load(); toast('완료 처리! 관리자 앱에 바로 반영했어요.'); }
+    catch (err) { toast('완료 처리하지 못했어요.'); b.disabled = false; }
+    saving = false; return;
+  }
+  if (d.notify) {
+    const names = S.items.filter(it => it.assignee === auth.name && it.staffDone).map(it => `${it.brand} ${it.model}`);
+    toast(names.length ? `관리자에게 완료 보고를 남겼어요 (${names.length}건)` : '보고할 완료 업무가 없어요.');
+    return;
+  }
+});
+
+SC.watch(() => load());
+render();
+load();
+setInterval(() => { if (auth && auth.name) render(); }, 60000);
+}
+</script>
+</body>
+</html>

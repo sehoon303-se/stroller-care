@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>유모차·카시트 대여</title>
+<style>
+:root{
+  color-scheme:light;
+  --paper:#F6EFEF;--card:#FFFFFF;--ink:#2D2121;--mute:#846D6E;--line:#E9D9DA;
+  --mint:#C98B8C;--mint-dk:#B1383A;--mint-bg:#F3E7E7;
+  --coral:#B1383A;--coral-dk:#8E2B2D;--coral-bg:#F5E8E8;
+  --butter:#F7CE7A;--butter-bg:#FDF4E1;--sky:#8FB6DE;--sky-bg:#EBF2FB;
+  --r:18px;--r2:24px;--sh:0 10px 28px rgba(43,39,35,.06);
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+html,body{margin:0;padding:0;height:100%}
+body{background:#E9D9DA;color:var(--ink);font:15px/1.55 Pretendard,system-ui,-apple-system,sans-serif}
+button,input,select{font:inherit;font-size:15px;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+.app{
+  width:100%;max-width:460px;min-height:100dvh;margin:0 auto;display:flex;flex-direction:column;position:relative;
+  background-color:var(--paper);
+  background-image:
+    radial-gradient(120% 62% at 6% -8%,#FBF6F6 0%,rgba(251,246,246,0) 62%),
+    radial-gradient(90% 50% at 104% 0%,#E9D9DA 0%,rgba(233,217,218,0) 56%),
+    radial-gradient(rgba(45,33,33,.03) .5px,rgba(0,0,0,0) .6px),
+    radial-gradient(rgba(45,33,33,.018) .5px,rgba(0,0,0,0) .6px);
+  background-size:auto,auto,6px 6px,13px 13px;
+  background-position:0 0,0 0,0 0,4px 7px;
+  box-shadow:0 0 40px rgba(43,39,35,.07);
+}
+.scr{display:none;flex:1;flex-direction:column;min-height:0}
+.scr.on{display:flex}
+.scroll{flex:1;overflow-y:auto;padding-bottom:calc(18px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+.pad{padding:0 18px}
+
+/* ── header ── */
+.topbar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 18px 10px}
+.brand{display:flex;align-items:center;gap:9px}
+.brand-mark{width:30px;height:30px;border-radius:10px;background:var(--mint-dk);display:grid;place-items:center;box-shadow:0 4px 10px rgba(65,122,97,.25)}
+.brand-name{font-family:Jua,Pretendard,sans-serif;font-size:17px;letter-spacing:-.01em}
+.ghost{height:28px;padding:0 10px;border-radius:999px;border:1px solid transparent;background:rgba(255,255,255,.38);font-size:11px;font-weight:600;color:#A79C8D}
+.back-btn{width:44px;height:44px;border-radius:50%;background:#fff;border:1px solid var(--line);display:grid;place-items:center;box-shadow:var(--sh)}
+
+/* ── type ── */
+.eyebrow{display:inline-flex;align-items:center;gap:6px;font:600 10.5px var(--mono);letter-spacing:.16em;color:var(--mint-dk);text-transform:uppercase}
+.eyebrow i{width:14px;height:1px;background:var(--mint);display:block}
+h1.hello{margin:8px 0 0;font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:27px;line-height:1.24;letter-spacing:-.015em}
+.hello-sub{margin:7px 0 0;font-size:13px;color:var(--mute);line-height:1.55}
+
+/* ── question card ── */
+.ask{background:var(--card);border:1px solid var(--line);border-radius:var(--r2);padding:16px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:15px}
+.step{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.step .n{flex:none;width:20px;height:20px;border-radius:50%;background:var(--mint-bg);color:var(--mint-dk);font:700 10.5px var(--mono);display:grid;place-items:center}
+.step .t{font-weight:700;font-size:13px;letter-spacing:-.01em}
+.step .t em{font-style:normal;font-weight:500;color:var(--mute);font-size:12px;margin-left:4px}
+.chip{flex:none;min-height:34px;padding:0 14px;border-radius:999px;background:var(--mint-bg);color:var(--mint-dk);font:600 13px Pretendard,sans-serif;border:1px solid transparent;transition:background .15s,color .15s}
+.chip.on{background:var(--mint-dk);color:#fff}
+.pill{flex:1;min-height:52px;border-radius:14px;background:#FBF8F2;border:1px solid var(--line);color:var(--ink);font:600 13px Pretendard,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.3;padding:6px 4px;gap:1px;transition:background .15s,border-color .15s}
+.pill.on{background:var(--mint-bg);border-color:var(--mint);color:var(--mint-dk);box-shadow:inset 0 0 0 1px var(--mint)}
+.pill.coral.on{background:var(--coral-bg);border-color:var(--coral);color:var(--coral-dk);box-shadow:inset 0 0 0 1px var(--coral)}
+.pill span{font-size:11px;font-weight:400;opacity:.85}
+.pill.x{background:var(--butter-bg);border-color:#EFDCB2;color:#7A5A14}
+.pill.x.on{background:#FBE7B8;border-color:var(--butter);color:#6B4E10;box-shadow:inset 0 0 0 1px var(--butter)}
+.xd{display:none;margin-top:9px;background:var(--butter-bg);border:1px dashed #EBD9AE;border-radius:14px;padding:10px 12px;flex-direction:column;gap:8px}
+.xd.on{display:flex}
+.xd-row{display:flex;gap:6px}
+.xb{min-height:34px;padding:0 15px;border-radius:999px;border:1px solid #E7D3A6;background:#fff;font-size:12px;font-weight:700;color:#7A5A14}
+.xb.on{background:#8A6412;border-color:#8A6412;color:#fff}
+.xn{font-size:11px;color:#7A5A14;line-height:1.5}
+.pn{font-size:11px;color:var(--mute);line-height:1.55}
+.xn.dim{color:#9A8A6A}
+.search{display:flex;align-items:center;gap:9px;height:47px;padding:0 13px;background:#FBF8F2;border:1px solid var(--line);border-radius:14px}
+.search input{border:0;outline:0;flex:1;font:14px Pretendard,sans-serif;background:transparent;color:var(--ink);min-width:0}
+.search input::placeholder{color:#B0A79D}
+.btn-primary{width:100%;height:52px;border-radius:16px;background:var(--mint-dk);color:#fff;font-weight:700;font-size:15.5px;box-shadow:0 8px 18px rgba(177,56,58,.24)}
+.btn-dark{width:100%;height:44px;border-radius:13px;background:var(--ink);color:#fff;font-weight:700;font-size:14px}
+
+/* ── results ── */
+.res-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:0 2px}
+.res-head b{font-size:15.5px;font-weight:700;letter-spacing:-.015em}
+.res-head span{font:600 12px var(--mono);color:var(--mute)}
+.sortbar{display:flex;gap:6px;padding:0 2px;margin-top:-2px}
+.seg{min-height:30px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.6);color:var(--mute);font-size:11.5px;font-weight:600}
+.seg.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.item-wrap{position:relative}
+.item{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;color:var(--ink);text-align:left;width:100%;box-shadow:var(--sh)}
+.item-illus{flex:none;width:82px;height:82px;border-radius:14px;display:grid;place-items:center;overflow:hidden}
+.item-illus img{width:100%;height:100%;object-fit:cover;display:block}
+.item-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.item-name{font-weight:700;font-size:15px;letter-spacing:-.015em;padding-right:24px;line-height:1.35}
+.item-meta{font-size:12px;color:var(--mute)}
+.tag-badge{align-self:flex-start;font-size:11px;font-weight:600;color:var(--mint-dk);background:var(--mint-bg);border:1px dashed var(--mint);border-radius:7px;padding:2px 8px;margin-top:1px}
+.item-price{display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin-top:3px}
+.item-price b{font:700 18.5px var(--mono);letter-spacing:-.02em}
+.item-price span{font-size:11.5px;color:var(--mute)}
+.favbtn{position:absolute;top:9px;right:9px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.8);display:grid;place-items:center}
+.empty{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:8px;text-align:center;box-shadow:var(--sh)}
+.empty-t{font-weight:700;font-size:14.5px}
+.empty-s{font-size:12.5px;color:var(--mute);line-height:1.55}
+.wash-cta{display:flex;align-items:center;gap:12px;background:var(--coral-bg);border:1px solid #F7D8CF;border-radius:var(--r);padding:12px 14px;width:100%;text-align:left;color:var(--ink)}
+.wash-ico{flex:none;width:44px;height:44px;border-radius:13px;background:var(--coral);display:grid;place-items:center}
+.wash-cta .wt{display:block;font-weight:700;font-size:14.5px;letter-spacing:-.015em}
+.wash-cta .ws{display:block;font-size:12px;color:var(--coral-dk);margin-top:1px}
+.wash-cta .wa{font-weight:700;color:var(--coral-dk);font-size:19px;margin-left:2px}
+
+/* ── generic card / rows ── */
+.card-box{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--sh)}
+.row{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;gap:8px}
+.row b{font-weight:700}
+.pip{font-size:11.5px;font-weight:700;color:var(--mint-dk);background:var(--mint-bg);border-radius:999px;padding:3px 9px;white-space:nowrap}
+.pip.coral{color:var(--coral-dk);background:var(--coral-bg)}
+.pip.warn{color:var(--coral-dk);background:var(--butter-bg)}
+.btn-soft{height:42px;border-radius:12px;background:var(--mint-bg);border:1px solid #DAECE2;color:var(--mint-dk);font-weight:700;font-size:13px}
+.my-box{border:2px solid #B1383A;border-radius:var(--r2);padding:13px;background:rgba(177,56,58,.04);display:flex;flex-direction:column;gap:9px;box-shadow:0 4px 14px rgba(177,56,58,.08)}
+.my-title{font-weight:700;font-size:14.5px;padding:0 2px;letter-spacing:-.015em;color:#B1383A}
+.avail-box{border:2px solid #2F8F62;border-radius:var(--r2);padding:13px;background:rgba(47,143,98,.045);display:flex;flex-direction:column;gap:10px;box-shadow:0 4px 14px rgba(47,143,98,.08)}
+.avail-box .res-head b{color:#2F8F62}
+
+/* ── photos ── */
+.ph-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.ph-t{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#F6F1E8}
+.ph-t img{width:100%;height:100%;object-fit:cover;display:block}
+.ph-x{position:absolute;top:2px;right:2px;width:21px;height:21px;border-radius:50%;background:rgba(43,39,35,.7);color:#fff;font-size:13px;line-height:1;display:grid;place-items:center}
+.ph-lb{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(to top,rgba(43,39,35,.78),rgba(43,39,35,0));color:#fff;font-size:9px;font-weight:600;padding:7px 3px 3px;text-align:center;letter-spacing:-.02em}
+.ph-add{position:relative;aspect-ratio:1;border-radius:12px;border:1.5px dashed var(--mint);background:rgba(237,247,241,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--mint-dk);font-size:9.5px;font-weight:700;line-height:1.2;text-align:center;overflow:hidden;padding:2px}
+.ph-add input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.ph-hint{font-size:11.5px;color:var(--mute);line-height:1.5;margin-top:9px}
+.ph-msg{font-size:11.5px;color:var(--coral-dk);background:var(--coral-bg);border-radius:10px;padding:7px 10px;margin-top:8px;line-height:1.45;display:none}
+.ph-msg.on{display:block}
+.ph-card{background:var(--card);border:1.5px dashed var(--mint);border-radius:var(--r);padding:13px;box-shadow:var(--sh)}
+.ph-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:9px}
+.ph-head .t{font-weight:700;font-size:13px;letter-spacing:-.015em}
+.ph-head .n{font:600 11px var(--mono);color:var(--mute)}
+.ph-strip{display:flex;gap:5px;overflow-x:auto;padding-bottom:1px;scrollbar-width:none}
+.ph-strip::-webkit-scrollbar{display:none}
+.ph-strip img{width:46px;height:46px;object-fit:cover;border-radius:9px;border:1px solid var(--line);flex:none}
+.rcp-ph{border-top:1.5px dashed var(--line);padding-top:11px;display:none;flex-direction:column;gap:7px}
+.rcp-ph.on{display:flex}
+.rcp-ph .t{font-size:11.5px;font-weight:700;color:var(--mute)}
+
+/* ── detail ── */
+.hero{position:relative;height:196px;display:grid;place-items:center;border-radius:0 0 28px 28px;overflow:hidden}
+.hero::after{content:'';position:absolute;inset:auto 0 0 0;height:44px;background:linear-gradient(to top,rgba(255,252,247,.6),rgba(255,252,247,0))}
+.fab{position:absolute;left:16px;top:16px;z-index:2;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.94);box-shadow:0 6px 16px rgba(43,39,35,.12);display:grid;place-items:center}
+.avail{position:absolute;right:16px;bottom:16px;z-index:2;font:700 11px var(--mono);letter-spacing:.06em;color:var(--mint-dk);background:#fff;border:1px dashed var(--mint);border-radius:999px;padding:5px 11px}
+.det-body{padding:18px 18px 22px;display:flex;flex-direction:column;gap:18px}
+.det-sub{font-size:12.5px;color:var(--mute);font-weight:500}
+h1.det-title{margin:3px 0 0;font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:28px;line-height:1.16;letter-spacing:-.02em;padding-right:44px}
+.det-price{margin-top:7px;font-size:13px;color:var(--mute);display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+.det-price b{font:700 17px var(--mono);color:var(--ink);letter-spacing:-.02em}
+
+/* signature: care tag */
+.caretag{position:relative;background:var(--card);border:1.5px dashed var(--mint);border-radius:var(--r);padding:15px 14px 13px;display:flex;flex-direction:column;gap:11px;box-shadow:var(--sh)}
+.caretag::before{content:'';position:absolute;top:-1.5px;left:50%;transform:translateX(-50%);width:24px;height:11px;background:var(--paper);clip-path:polygon(0 0,100% 0,50% 100%)}
+.ct-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ct-title{font:600 11px var(--mono);letter-spacing:.12em;color:var(--mint-dk);text-transform:uppercase}
+.grade{font-family:Jua,Pretendard,sans-serif;font-size:17px;color:#fff;background:var(--mint-dk);border-radius:9px;padding:1px 11px 2px}
+.ct-checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;font-size:12px}
+.ck-i{display:flex;gap:6px;align-items:flex-start;line-height:1.35;color:#4E4740}
+.ck-i svg{flex:none;margin-top:1px}
+.care-strip{display:flex;align-items:center;gap:10px;border-top:1px dashed var(--line);padding-top:11px;flex-wrap:wrap}
+.cs{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--mint-dk);letter-spacing:-.01em}
+.cs+.cs{border-left:1px dashed var(--line);padding-left:10px}
+.ct-foot{font-size:11.5px;color:var(--mute);border-top:1px dashed var(--line);padding-top:9px}
+
+.sec-t{font-weight:700;font-size:15px;margin:0 0 9px;letter-spacing:-.015em}
+.opt{display:flex;align-items:center;gap:10px;min-height:50px;padding:0 13px;border-radius:14px;border:1px solid var(--line);background:#FBF8F2;color:var(--ink);font:600 14px Pretendard,sans-serif;width:100%;text-align:left}
+.opt.on{background:var(--mint-bg);border-color:var(--mint)}
+.opt .bx{flex:none;width:22px;height:22px;border-radius:7px;border:1.5px solid #DFD3C3;background:#fff;display:grid;place-items:center;color:#fff;font-size:13px;line-height:1}
+.opt.on .bx{background:var(--mint-dk);border-color:var(--mint-dk)}
+.sum{background:#FBF8F2;border:1px dashed #E6D9C8;border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:8px}
+.sum-t{font-weight:700;font-size:14.5px;margin-bottom:1px}
+.sum .row span:last-child{font-family:var(--mono);font-size:13px}
+.sum .disc{color:var(--coral-dk)}
+.sum .xx{color:#7A5A14}
+.rcp-lines .xx{color:#7A5A14}
+.sum .tot{border-top:1px dashed #E6D9C8;padding-top:10px;font-weight:700;font-size:15px;margin-top:2px}
+.sum .tot span:last-child{font-size:15.5px;font-weight:700}
+.sum .note{font-size:11.5px;color:var(--mute)}
+.sum .note span:last-child{font-family:Pretendard,sans-serif;font-size:11.5px}
+.paybtn{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;color:var(--ink);text-align:left;width:100%;box-shadow:var(--sh)}
+.paybtn .chipcard{flex:none;width:42px;height:30px;border-radius:8px;background:var(--ink);display:grid;place-items:center}
+.paybtn .pm-name{display:block;font-weight:700;font-size:14px}
+.paybtn .pm-note{display:block;font-size:11.5px;color:var(--mute);margin-top:1px}
+.paybtn .pm-chg{font-size:12px;font-weight:700;color:var(--mint-dk);white-space:nowrap}
+
+/* ── sticky cta ── */
+.sticky-cta{flex:none;padding:11px 18px calc(13px + env(safe-area-inset-bottom));background:rgba(255,252,247,.94);border-top:1px solid var(--line);backdrop-filter:blur(10px)}
+.cta{width:100%;height:54px;border-radius:17px;background:var(--mint-dk);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.3;font-weight:700;font-size:16px;box-shadow:0 10px 22px rgba(65,122,97,.22)}
+.cta small{font:400 11.5px Pretendard,sans-serif;opacity:.85}
+.cta.coral{background:var(--coral-dk);box-shadow:0 10px 22px rgba(190,86,64,.2)}
+
+/* ── pay ── */
+.pay-hero{background:var(--ink);color:#fff;border-radius:var(--r2);padding:18px;display:flex;flex-direction:column;gap:14px;box-shadow:0 14px 30px rgba(43,39,35,.18)}
+.pay-hero h2{margin:0;font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:22px;line-height:1.28;letter-spacing:-.015em}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center}
+.tile{background:rgba(255,255,255,.09);border-radius:12px;padding:9px 3px}
+.tile.hi{background:var(--butter);color:#2B2723}
+.tile .l{font-size:11px;opacity:.72}
+.tile .v{font-weight:700;font-size:13px;margin-top:2px;letter-spacing:-.01em}
+.pm{display:flex;align-items:center;gap:12px;min-height:66px;padding:12px 14px;border-radius:var(--r);border:1px solid var(--line);background:var(--card);color:var(--ink);text-align:left;width:100%;box-shadow:var(--sh)}
+.pm.on{border-color:var(--mint);box-shadow:inset 0 0 0 1.5px var(--mint),var(--sh);background:#FCFEFD}
+.pm .mark{flex:none;width:42px;height:28px;border-radius:7px;display:grid;place-items:center;color:#fff;font:700 9.5px var(--mono);letter-spacing:.04em}
+.pm .nm{display:block;font-weight:700;font-size:14px}
+.pm .nt{display:block;font-size:11.5px;color:var(--mute);margin-top:2px;line-height:1.4}
+.pm .def{font:600 11px var(--mono);color:var(--mint-dk)}
+.dash-add{width:100%;min-height:52px;border-radius:15px;border:1.5px dashed var(--mint);background:rgba(237,247,241,.5);color:var(--mint-dk);font-weight:700;font-size:14px}
+.form-add{display:none;margin-top:9px;flex-direction:column;gap:9px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:13px;box-shadow:var(--sh)}
+.form-add input{height:46px;border:1px solid var(--line);border-radius:12px;padding:0 13px;background:#FBF8F2;width:100%;outline:0}
+.form-add input:focus{border-color:var(--mint);background:#fff}
+.fa-row{display:flex;gap:7px}
+.fa-cancel{flex:1;height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;font-weight:600;font-size:14px;color:var(--mute)}
+.fa-ok{flex:1;height:44px;border-radius:12px;background:var(--mint-dk);color:#fff;font-weight:700;font-size:14px}
+
+/* ── receipt ── */
+.rcp{padding:26px 18px 8px;display:flex;flex-direction:column;filter:drop-shadow(0 14px 24px rgba(43,39,35,.09))}
+.tear{display:block;width:100%;height:9px}
+.rcp-paper{background:#fff;padding:18px 16px 20px;display:flex;flex-direction:column;gap:12px}
+.rcp-top{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.seal{width:56px;height:56px;border-radius:50%;background:var(--mint-bg);border:1.5px solid var(--mint);display:grid;place-items:center}
+.rcp-sub{font-size:12.5px;color:var(--mute);line-height:1.5}
+.rcp-h1{margin:0;font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:25px;letter-spacing:-.02em}
+.rcp-total{font:700 36px var(--mono);letter-spacing:-.04em;line-height:1.1}
+.perf{border:0;border-top:1.5px dashed var(--line);margin:2px 0}
+.rcp-lines{display:flex;flex-direction:column;gap:7px;font-size:13px}
+.rcp-lines .row span:last-child{font-family:var(--mono);font-size:12.5px}
+.rcp-lines .disc{color:var(--coral-dk)}
+.rcp-lines .tot{border-top:1px dashed var(--line);padding-top:9px;font-weight:700;font-size:14.5px}
+.rcp-lines .tot span:last-child{font-size:15px;font-weight:700}
+.rcp-lines .note{font-size:11.5px;color:var(--mute)}
+.rcp-lines .note span:last-child{font-family:Pretendard,sans-serif;font-size:11.5px}
+.dep{background:var(--mint-bg);border-radius:13px;padding:11px 13px;display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--mint-dk);gap:8px}
+.dep b{font-family:var(--mono);font-size:12.5px}
+.chg{min-height:47px;border-radius:13px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:13px;color:var(--ink)}
+.rate{background:#FBF8F2;border:1px dashed #E6D9C8;border-radius:var(--r);padding:14px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.rate .q{font-weight:700;font-size:14px}
+.fav{display:none;min-height:42px;padding:0 16px;border-radius:999px;border:1.5px solid var(--mint);background:#fff;color:var(--mint-dk);font-weight:700;font-size:13px}
+
+/* ── wash ── */
+.wash-hero{background:var(--coral-bg);border:1px solid #F7D8CF;border-radius:var(--r2);padding:17px;display:flex;flex-direction:column;gap:6px}
+.wash-hero h2{margin:0;font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:23px;line-height:1.28;letter-spacing:-.015em;color:#8E3F2C}
+.wash-hero p{margin:0;font-size:12.5px;color:var(--coral-dk);line-height:1.5}
+
+/* ── toast ── */
+.toast{position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;padding:11px 18px;border-radius:13px;font-size:13.5px;z-index:50;transition:transform .28s cubic-bezier(.2,.8,.3,1);max-width:88vw;text-align:center;box-shadow:0 10px 26px rgba(43,39,35,.28);pointer-events:none}
+.toast.on{transform:translateX(-50%) translateY(0)}
+#ask-types,#det-plans,#det-ways,#wash-items,#wash-ways,#wash-days{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+#ask-types::-webkit-scrollbar,#det-plans::-webkit-scrollbar,#det-ways::-webkit-scrollbar,#wash-items::-webkit-scrollbar,#wash-ways::-webkit-scrollbar,#wash-days::-webkit-scrollbar{display:none}
+#ask-types{-webkit-mask-image:linear-gradient(to right,#000 86%,rgba(0,0,0,0) 100%);mask-image:linear-gradient(to right,#000 86%,rgba(0,0,0,0) 100%)}
+
+/* 로그인 화면 */
+.login-wrap{flex:1;display:flex;flex-direction:column;justify-content:center;padding:18px 18px calc(32px + env(safe-area-inset-bottom));gap:16px}
+.login-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r2);padding:20px 18px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--sh)}
+.login-card h2{margin:0;font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:23px;line-height:1.25}
+.login-card p{margin:0;font-size:12.5px;color:var(--mute);line-height:1.5}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:11.5px;font-weight:600;color:var(--mute)}
+.fld input{height:46px;border:1px solid var(--line);border-radius:13px;padding:0 12px;font:14.5px Pretendard,sans-serif;color:var(--ink);background:var(--paper);width:100%;outline:0}
+.fld input:focus{border-color:var(--mint-dk);background:#fff}
+.login-btn{height:50px;border-radius:15px;background:var(--mint-dk);color:#fff;font-weight:700;font-size:15px;box-shadow:0 8px 18px rgba(177,56,58,.24)}
+.login-demo{height:42px;border-radius:13px;background:var(--mint-bg);color:var(--ink);border:1px solid var(--mint);font-weight:700;font-size:13px}
+.user-chip{display:inline-flex;align-items:center;gap:6px;background:var(--mint-bg);border:1px solid var(--mint);color:var(--ink);border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:700;margin-top:8px}
+.top-acts{display:flex;align-items:center;gap:6px}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- 0. 로그인 -->
+  <section class="scr on" id="scr-login">
+    <div class="topbar">
+      <div class="brand">
+        <span class="brand-mark">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"><path d="M3.6 12.6 11.4 4.8h7.8v7.8l-7.8 7.8z"/><circle cx="15.6" cy="8.4" r="1.3"/></svg>
+        </span>
+        <span class="brand-name">유모차·카시트 대여</span>
+      </div>
+    </div>
+    <div class="login-wrap">
+      <div>
+        <span class="eyebrow"><i></i>Care Center Sign In</span>
+        <h1 class="hello">필요한 유모차·카시트<br>바로 빌려 보세요</h1>
+        <p class="hello-sub">배송·회수 안내와 예약 확인을 위해 먼저 로그인해 주세요.</p>
+      </div>
+      <form class="login-card" id="login-form">
+        <h2>대여자 로그인</h2>
+        <p>이름과 휴대폰 번호, 받으실 동네만 입력하면 바로 이용할 수 있어요.</p>
+        <label class="fld">이름<input id="auth-name" required placeholder="예: 정세훈"></label>
+        <label class="fld">휴대폰 번호<input id="auth-phone" type="tel" required placeholder="010-0000-0000"></label>
+        <label class="fld">배송·회수 동네<input id="auth-area" required placeholder="예: 창원 의창구 팔용동"></label>
+        <button type="submit" class="login-btn">로그인하고 대여 시작하기</button>
+        <button type="button" id="demo-login-btn" class="login-demo">테스트 계정으로 바로 체험하기</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 1. 대여자 홈 (질문부터 시작) -->
+  <section class="scr" id="scr-home">
+    <div class="topbar">
+      <div class="brand">
+        <span class="brand-mark">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"><path d="M3.6 12.6 11.4 4.8h7.8v7.8l-7.8 7.8z"/><circle cx="15.6" cy="8.4" r="1.3"/></svg>
+        </span>
+        <span class="brand-name">유모차·카시트 대여</span>
+      </div>
+      <div class="top-acts">
+        <button class="ghost" data-reset="1">초기화</button>
+        <button class="ghost" data-logout="1">로그아웃</button>
+      </div>
+    </div>
+
+    <div class="scroll">
+      <div class="pad" style="padding-top:8px;display:flex;flex-direction:column;gap:14px">
+        <div>
+          <span class="eyebrow"><i></i>Care Center</span>
+          <h1 class="hello">필요한 유모차·카시트<br>있으신가요?</h1>
+          <p class="hello-sub">검수 · 분해세척 · 살균을 마친 제품만<br>바로 빌려 드려요.</p>
+          <div class="user-chip" id="renter-chip"></div>
+        </div>
+
+        <div class="ask">
+          <div>
+            <div class="step"><span class="n">1</span><span class="t">어떤 제품이 필요하세요?</span></div>
+            <div id="ask-cat" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px"></div>
+          </div>
+
+          <div id="ask-type-wrap">
+            <div class="step"><span class="n">2</span><span class="t">원하시는 형태가 있나요?</span></div>
+            <div id="ask-types"></div>
+          </div>
+
+          <div>
+            <div class="step"><span class="n">3</span><span class="t">얼마나 쓰실 예정인가요?</span><em>모델명 검색</em></div>
+            <div id="ask-days" style="display:flex;gap:6px;margin-bottom:9px"></div>
+            <div id="ask-xnote" class="xn" style="display:none;margin:-3px 0 9px">급한 일정은 1~2일도 돼요. 대여료는 하루 요율의 2배예요.</div>
+            <label class="search">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#9C9286" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input id="q-search" placeholder="예: 버터플라이, 싸이벡스">
+            </label>
+          </div>
+
+          <button id="ask-submit" class="btn-primary">조건에 맞는 케어 제품 보기</button>
+        </div>
+      </div>
+
+      <div id="home-results" class="pad" style="padding-top:16px;display:flex;flex-direction:column;gap:12px">
+        <div id="home-my-rentals" style="display:flex;flex-direction:column;gap:9px"></div>
+
+        <div class="avail-box">
+          <div class="res-head">
+            <b id="home-res-title">케어 완료 · 지금 바로 대여 가능</b>
+            <span id="home-count">0대</span>
+          </div>
+          <div class="sortbar" id="sortbar">
+            <button class="seg on" data-sort="rec">추천</button>
+            <button class="seg" data-sort="low">가격 낮은순</button>
+            <button class="seg" data-sort="new">최근 세척순</button>
+          </div>
+          <div id="home-list" style="display:flex;flex-direction:column;gap:10px"></div>
+        </div>
+
+        <button id="go-wash" class="wash-cta">
+          <span class="wash-ico"><svg width="26" height="26" viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M6 26h36l-4 16H10z"/><circle cx="16" cy="15" r="5"/><circle cx="30" cy="9" r="4"/><circle cx="34" cy="19" r="3"/></svg></span>
+          <span style="flex:1">
+            <span class="wt">우리 집 유모차·카시트 세척만 맡기기</span>
+            <span class="ws">분해 세척·살균 35,000원~ · 집 앞 수거</span>
+          </span>
+          <span class="wa">›</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 상세 · 예약 -->
+  <section class="scr" id="scr-detail">
+    <div class="scroll">
+      <div id="det-hero" class="hero" style="background:#F3E7E7">
+        <button id="det-back" class="fab" aria-label="목록으로">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B2723" stroke-width="2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <div id="det-illus"></div>
+        <span class="avail">대여 가능</span>
+      </div>
+      <div class="det-body" style="position:relative">
+        <button id="det-fav" class="favbtn" data-detfav="1" aria-label="찜하기" style="position:absolute;top:-14px;right:18px;width:40px;height:40px;background:#fff;box-shadow:var(--sh);border:1px solid var(--line)"></button>
+        <div>
+          <div id="det-sub" class="det-sub"></div>
+          <h1 id="det-title" class="det-title"></h1>
+          <div id="det-price" class="det-price"></div>
+        </div>
+
+        <div class="caretag">
+          <div class="ct-head">
+            <span class="ct-title">케어 인증 태그</span>
+            <span id="det-grade" class="grade">A등급</span>
+          </div>
+          <div id="det-checks" class="ct-checks"></div>
+          <div class="care-strip">
+            <span class="cs"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#B1383A" stroke-width="1.8"><path d="M12 3.5c3.4 4 6 6.7 6 10a6 6 0 0 1-12 0c0-3.3 2.6-6 6-10z"/></svg>분해세척</span>
+            <span class="cs"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#B1383A" stroke-width="1.8"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.4M12 19v2.4M2.6 12H5M19 12h2.4M5.4 5.4 7 7M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/></svg>살균</span>
+            <span class="cs"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#B1383A" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.2 19 6v5.4c0 4.4-2.9 7.9-7 9.4-4.1-1.5-7-5-7-9.4V6z"/><path d="m9 12 2.2 2.2L15.4 10"/></svg>건조</span>
+          </div>
+          <div id="det-washed" class="ct-foot"></div>
+        </div>
+
+        <div>
+          <div class="sec-t">대여 기간</div>
+          <div id="det-plans"></div>
+          <div class="pn" style="margin-top:8px">기본은 최장 15일이에요. 더 쓰시려면 연장 15일을 붙이시면 됩니다. 그 이상은 문의해 주세요.</div>
+          <div id="det-xdays" class="xd">
+            <div class="xd-row"><button class="xb" data-xd="1">1일</button><button class="xb" data-xd="2">2일</button></div>
+            <div class="xn">급한 일정은 1~2일도 돼요. 대여료는 하루 요율의 2배예요.</div>
+            <div class="xn dim">급행은 케어센터에 재고가 있을 때만 가능해요.</div>
+          </div>
+        </div>
+        <div><div class="sec-t">받는 방법</div><div id="det-ways"></div></div>
+        <div><div class="sec-t">함께 빌리기</div><div id="det-opts" style="display:flex;flex-direction:column;gap:7px"></div></div>
+        <div id="det-sum" class="sum"></div>
+        <button id="det-pay-btn" class="paybtn">
+          <span class="chipcard"><svg width="20" height="14" viewBox="0 0 20 14"><rect x="2.4" y="3.4" width="6" height="4" rx="1" fill="#F7CE7A"/></svg></span>
+          <span style="flex:1;min-width:0">
+            <span id="det-pay-name" class="pm-name">신용카드 ••42 · 자동결제</span>
+            <span class="pm-note">반납 검수가 끝나면 이 수단으로 결제돼요</span>
+          </span>
+          <span class="pm-chg">변경 ›</span>
+        </button>
+      </div>
+    </div>
+    <div class="sticky-cta">
+      <button id="det-book" class="cta">
+        <span id="det-book-main">30일 예약하기</span>
+        <small id="det-book-sub">지금 결제 0원 · 반납 후 자동결제</small>
+      </button>
+    </div>
+  </section>
+
+  <!-- 3. 결제수단 -->
+  <section class="scr" id="scr-pay">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:6px">
+        <button id="pay-back" class="back-btn" aria-label="뒤로">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B2723" stroke-width="2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <span style="font-weight:700;font-size:17px;letter-spacing:-.02em">결제수단</span>
+      </div>
+    </div>
+    <div class="scroll pad" style="padding-top:10px;display:flex;flex-direction:column;gap:16px">
+      <div class="pay-hero">
+        <h2>한 번 등록하면<br>반납 후 알아서 결제돼요</h2>
+        <div class="tiles">
+          <div class="tile"><div class="l">예약할 때</div><div class="v">0원</div></div>
+          <div class="tile"><div class="l">사용 중</div><div class="v">보증금 보류</div></div>
+          <div class="tile hi"><div class="l">반납 검수 후</div><div class="v">자동결제</div></div>
+        </div>
+      </div>
+      <div class="sec-t" style="margin-bottom:-6px">자동결제 수단 선택</div>
+      <div id="pay-list" style="display:flex;flex-direction:column;gap:9px"></div>
+      <div>
+        <button id="pay-add-toggle" class="dash-add">+ 카드·간편결제 추가</button>
+        <form id="pay-add-form" class="form-add">
+          <input id="pay-new-name" placeholder="예: 국민카드 ••88" required>
+          <div class="fa-row">
+            <button type="button" id="pay-add-cancel" class="fa-cancel">취소</button>
+            <button type="submit" class="fa-ok">등록</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. 반납 영수증 -->
+  <section class="scr" id="scr-receipt">
+    <div class="scroll">
+      <div class="rcp">
+        <svg class="tear" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" d="M0 6 2.5 0 5 6 7.5 0 10 6 12.5 0 15 6 17.5 0 20 6 22.5 0 25 6 27.5 0 30 6 32.5 0 35 6 37.5 0 40 6 42.5 0 45 6 47.5 0 50 6 52.5 0 55 6 57.5 0 60 6 62.5 0 65 6 67.5 0 70 6 72.5 0 75 6 77.5 0 80 6 82.5 0 85 6 87.5 0 90 6 92.5 0 95 6 97.5 0 100 6Z"/></svg>
+        <div class="rcp-paper">
+          <div class="rcp-top">
+            <div class="seal"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#B1383A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></div>
+            <div id="rcp-sub" class="rcp-sub"></div>
+            <h1 class="rcp-h1">자동결제가 끝났어요</h1>
+            <div id="rcp-total" class="rcp-total">0원</div>
+          </div>
+          <hr class="perf">
+          <div id="rcp-lines" class="rcp-lines"></div>
+          <div id="rcp-dep" class="dep"></div>
+          <button id="rcp-chg-pay" class="chg">결제카드 변경 (24시간 이내 1회)</button>
+          <div id="rcp-wash-photos" class="rcp-ph"></div>
+        </div>
+        <svg class="tear" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" d="M0 0 2.5 6 5 0 7.5 6 10 0 12.5 6 15 0 17.5 6 20 0 22.5 6 25 0 27.5 6 30 0 32.5 6 35 0 37.5 6 40 0 42.5 6 45 0 47.5 6 50 0 52.5 6 55 0 57.5 6 60 0 62.5 6 65 0 67.5 6 70 0 72.5 6 75 0 77.5 6 80 0 82.5 6 85 0 87.5 6 90 0 92.5 6 95 0 97.5 6 100 0Z"/></svg>
+      </div>
+      <div class="pad" style="padding-top:14px">
+        <div class="rate">
+          <div class="q">상태와 케어는 어땠나요?</div>
+          <div id="rcp-stars" style="display:flex"></div>
+          <button id="rcp-fav" class="fav"></button>
+        </div>
+      </div>
+    </div>
+    <div class="sticky-cta"><button id="rcp-done" class="cta">확인</button></div>
+  </section>
+
+  <!-- 5. 단독 세척 예약 -->
+  <section class="scr" id="scr-wash">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:6px">
+        <button id="wash-back" class="back-btn" aria-label="뒤로">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B2723" stroke-width="2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <span style="font-weight:700;font-size:17px;letter-spacing:-.02em">단독 세척 예약</span>
+      </div>
+    </div>
+    <div class="scroll pad" style="padding-top:10px;display:flex;flex-direction:column;gap:17px">
+      <div class="wash-hero">
+        <h2>빌려주지 않아도 괜찮아요<br>세척만 맡기세요</h2>
+        <p>대여용과 같은 분해 세척 · 살균 · 건조 · 안전 점검을 받아요</p>
+      </div>
+      <div><div class="sec-t">맡길 물건</div><div id="wash-items"></div></div>
+
+      <div>
+        <div class="sec-t">맡길 유모차·카시트 상태 사진</div>
+        <div class="ph-card">
+          <div class="ph-head">
+            <span class="t" id="wash-photo-cap">유모차 상태</span>
+            <span class="n" id="wash-photo-n">0/4</span>
+          </div>
+          <div class="ph-grid" id="wash-photos"></div>
+          <div class="ph-hint">유모차는 전체 모습이 보이게, 카시트는 시트와 벨트가 함께 보이게 찍어 둔 사진을 올려 주세요. 세척 전 상태를 남겨 두면 맡기고 받을 때 비교할 수 있어요.</div>
+          <div class="ph-msg" id="wash-photo-msg"></div>
+        </div>
+      </div>
+
+      <div><div class="sec-t">맡기는 방법</div><div id="wash-ways"></div></div>
+      <div><div class="sec-t">수거 날짜</div><div id="wash-days"></div></div>
+      <div id="wash-sum" class="sum"></div>
+    </div>
+    <div class="sticky-cta"><button id="wash-book" class="cta coral">세척 예약하기</button></div>
+  </section>
+
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="common.js"></script>
+<script>
+/* =====================================================================
+   대여자 앱 (index.html) — Supabase 연동판
+   UI·색상·기능은 원본 그대로, 데이터만 DB에서 읽고 씁니다.
+   ===================================================================== */
+{
+const AUTH_KEY = 'stroller-renter-auth-v1';
+const PAY_KEY = 'stroller-renter-pay-v1';
+const ASK_CATS = [{ id: '전체', label: '전체' }, { id: '유모차', label: '유모차' }, { id: '카시트', label: '카시트' }, { id: '세척', label: '세척만' }];
+const TYPES = ['전체', '휴대용', '절충형', '디럭스', '쌍둥이', '카시트'];
+const TONE = { 휴대용: ['#B1383A', '#F3E7E7'], 절충형: ['#5E86B5', '#EBF2FB'], 디럭스: ['#8E2B2D', '#F5E8E8'], 쌍둥이: ['#B9892F', '#FDF4E1'], 카시트: ['#846D6E', '#E9D9DA'] };
+const DEPOSIT = { 휴대용: 50000, 절충형: 80000, 디럭스: 120000, 쌍둥이: 120000, 카시트: 80000 };
+const INSPECT = ['프레임·바디 휨·균열 없음', '바퀴·ISOFIX 고정 정상', '브레이크·잠금 작동', '안전벨트·버클 정상', '캐노피·시트 손상 없음', '접이·각도 조절 정상'];
+const PLANS = [{ x: 1, d: 2, o: 0 }, { d: 7, o: 0 }, { d: 15, o: 5 }, { d: 30, o: 10, ext: 1 }];
+let xDays = 2;
+const pdays = p => p.x ? xDays : p.d;
+const plabel = p => p.x ? '급행' : (p.ext ? '연장 30일' : p.d + '일');
+const psub = p => p.x ? '2일' : (p.ext ? '총 30일' : (p.o ? p.o + '% 할인' : '기본'));
+const WAYS = [{ label: '배송·회수', sub: '왕복 8,000원', fee: 8000 }, { label: '케어센터 방문', sub: '배송비 면제', fee: 0 }];
+const OPTS = [{ label: '레인커버', p: 2000 }, { label: '방한커버', p: 3000 }, { label: '컵홀더', p: 1000 }];
+const WASH_ITEMS = [{ label: '유모차', p: 39000 }, { label: '카시트', p: 35000 }, { label: '둘 다', p: 65000 }];
+const WASH_WAYS = [{ label: '집 앞 수거', sub: '왕복 8,000원', fee: 8000 }, { label: '직접 가져가기', sub: '수거비 면제', fee: 0 }];
+const WASH_DAYS = [{ label: '12/14', sub: '월' }, { label: '12/16', sub: '수' }, { label: '12/18', sub: '금' }];
+const CARE_FEE = 15000;
+const PH_MAX = 4;
+
+const $ = id => document.getElementById(id);
+const won = SC.won, esc = SC.esc, uid = SC.uid, today = SC.today;
+const dayOf = ms => { const d = new Date(ms); return (d.getMonth() + 1) + '/' + String(d.getDate()).padStart(2, '0'); };
+
+let auth = null;
+try { auth = JSON.parse(localStorage.getItem(AUTH_KEY)); } catch (e) { }
+const saveAuth = () => { try { if (auth) localStorage.setItem(AUTH_KEY, JSON.stringify(auth)); else localStorage.removeItem(AUTH_KEY); } catch (e) { } };
+
+/* 결제수단은 이 기기에만 저장(데모) */
+const METHODS_DEFAULT = [
+  { name: '신용카드 ••42', note: '대여료·케어비 자동결제 · 보증금 한도 보류', mark: 'CARD', bg: '#2B2723' },
+  { name: '체크카드 ••07', note: '보증금은 결제 후 환불 방식', mark: 'CHK', bg: '#B1383A' },
+  { name: '간편결제', note: '등록한 간편결제 계정으로 자동결제', mark: 'PAY', bg: '#BE5640' }
+];
+let methods = METHODS_DEFAULT.slice(), selPay = 0;
+try {
+  const saved = JSON.parse(localStorage.getItem(PAY_KEY));
+  if (saved && saved.methods && saved.methods.length) { methods = saved.methods; selPay = saved.selPay || 0; }
+} catch (e) { }
+const savePay = () => { try { localStorage.setItem(PAY_KEY, JSON.stringify({ methods, selPay })); } catch (e) { } };
+
+/* 사진 임시 보관함(예약 전 미리보기 → 예약 시 Storage 업로드) */
+let washDraft = 'd' + uid();
+try { const d = sessionStorage.getItem('renter-wash-draft'); if (d) washDraft = d; else sessionStorage.setItem('renter-wash-draft', washDraft); } catch (e) { }
+const washTag = () => 'wash:' + washDraft;
+
+const isFav = id => { try { return localStorage.getItem('fav:' + id) === '1'; } catch (e) { return false; } };
+const setFav = (id, on) => { try { on ? localStorage.setItem('fav:' + id, '1') : localStorage.removeItem('fav:' + id); } catch (e) { } };
+const heartSvg = on => `<svg width="18" height="18" viewBox="0 0 24 24" fill="${on ? '#EE8B72' : 'none'}" stroke="${on ? '#EE8B72' : '#9C9286'}" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20.3 4.6 13a4.6 4.6 0 0 1 6.5-6.5l.9.9.9-.9A4.6 4.6 0 0 1 19.4 13z"/></svg>`;
+
+function iconSvg(cat, tint, w = 56, h = 46) {
+  if (cat === '카시트') return `<svg width="${w}" height="${h}" viewBox="0 0 120 100"><path d="M36 16c0-4 4-6 10-6h26c8 0 14 6 14 14v32l12 18c2 4 0 10-6 10H36c-8 0-12-6-12-14V44c0-16 12-28 12-28z" fill="${tint}"/><path d="M44 26h28v26H44z" fill="#fff" opacity=".45"/><path d="M38 66h46" stroke="#2B2723" stroke-width="5" stroke-linecap="round"/></svg>`;
+  return `<svg width="${w}" height="${h}" viewBox="0 0 120 100"><path d="M22 18a40 40 0 0 1 56 0L50 48Z" fill="${tint}"/><path d="M50 48h44l-8 18H36Z" fill="${tint}" opacity=".55"/><path d="M94 48l10-30h8" fill="none" stroke="${tint}" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="86" r="10" fill="none" stroke="${tint}" stroke-width="5"/><circle cx="90" cy="86" r="10" fill="none" stroke="${tint}" stroke-width="5"/></svg>`;
+}
+
+/* ── 상태 ── */
+const S = { items: [], rentals: [], washOrders: [], wantedReqs: [] };
+let curScr = 'home', prevScr = 'home', askCat = '전체', filter = '전체', query = '', detId = '', sortBy = 'rec';
+let detPlan = 2, detWay = 0, detOpts = [true, false, false], washI = 0, washW = 0, washD = 0, rcpRentalId = null;
+let saving = false, booted = false;
+
+function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2300); }
+function go(scr) { if (scr === 'pay') prevScr = curScr; curScr = scr; document.querySelectorAll('.scr').forEach(el => el.classList.toggle('on', el.id === 'scr-' + scr)); render(); }
+
+/* ── DB → 화면 모델 ── */
+const mapItem = r => ({ id: r.id, cat: r.cat, brand: r.brand, model: r.model, type: r.type, year: r.model_year || '', day: r.day, status: r.status, grade: r.grade || 'A', washed: r.washed || '', photos: r.photos || [] });
+const mapRental = r => ({ id: r.id, itemId: r.item_id, days: r.days, base: r.base, disc: r.disc, xFee: r.x_fee, ext: r.ext, delivFee: r.deliv_fee, delivLabel: r.deliv_label, optFee: r.opt_fee, optLabel: r.opt_label, total: r.total, payName: r.pay_name, open: r.open, rating: r.rating || 5, fav: r.fav, startAt: r.start_at ? Date.parse(r.start_at) : Date.now() });
+const mapWash = r => ({ id: r.id, itemLabel: r.item_label, wayLabel: r.way_label, day: r.day, total: r.total, photos: r.photos || [] });
+
+async function load() {
+  try {
+    const [items, rentals, wash] = await Promise.all([SC.list('items', 'created_at'), SC.list('rentals', 'created_at'), SC.list('wash_orders', 'created_at')]);
+    S.items = items.map(mapItem);
+    const phone = auth && auth.phone ? String(auth.phone).replace(/[^0-9]/g, '') : '';
+    S.rentals = rentals.filter(r => !phone || String(r.renter_phone || '').replace(/[^0-9]/g, '') === phone).map(mapRental);
+    S.washOrders = wash.filter(w => !phone || String(w.renter_phone || '').replace(/[^0-9]/g, '') === phone).map(mapWash);
+    if (!detId && S.items.length) detId = S.items[0].id;
+    if (curScr === 'home' || curScr === 'detail' || curScr === 'receipt') render();
+  } catch (e) {
+    console.error(e);
+    toast('서버에서 목록을 못 불러왔어요. 잠시 뒤 다시 열어 주세요.');
+  }
+}
+
+/* ── 렌더: 홈 ── */
+function renderHome() {
+  if (auth && auth.name) $('renter-chip').textContent = `${auth.name} 님 · ${auth.area}`;
+  $('ask-cat').innerHTML = ASK_CATS.map(c => `<button class="pill ${askCat === c.id ? 'on' : ''}" style="min-height:44px;font-size:12.5px" data-acat="${c.id}">${c.label}</button>`).join('');
+  const typeOpts = askCat === '카시트' ? ['카시트'] : askCat === '유모차' ? ['전체', '휴대용', '절충형', '디럭스', '쌍둥이'] : TYPES;
+  if (!typeOpts.includes(filter)) filter = typeOpts[0];
+  $('ask-type-wrap').style.display = askCat === '세척' ? 'none' : 'block';
+  $('ask-types').innerHTML = typeOpts.map(t => `<button class="chip ${t === filter ? 'on' : ''}" data-f="${t}">${t}</button>`).join('');
+  $('ask-days').innerHTML = PLANS.map((p, i) => `<button class="pill ${p.x ? 'x' : ''} ${i === detPlan ? 'on' : ''}" style="min-height:44px;font-size:12px" data-aplan="${i}">${plabel(p)}</button>`).join('');
+  $('ask-xnote').style.display = PLANS[detPlan].x ? 'block' : 'none';
+
+  const q = query.trim().toLowerCase();
+  const list = S.items.filter(it => it.status === 'ready' && (askCat === '전체' || askCat === '세척' || it.cat === askCat) && (filter === '전체' || it.type === filter) && (!q || (it.brand + ' ' + it.model + ' ' + it.cat).toLowerCase().includes(q)));
+  if (sortBy === 'low') list.sort((a, b) => a.day - b.day);
+  else if (sortBy === 'new') list.sort((a, b) => String(b.washed || '').localeCompare(String(a.washed || '')));
+  const curPlan = PLANS[detPlan], curDays = pdays(curPlan);
+  $('home-res-title').textContent = askCat === '전체' ? '케어 완료 · 지금 바로 대여 가능' : `${askCat} 케어 완료 · ${curPlan.x ? '급행 ' + curDays + '일' : curDays + '일'} 기준`;
+  $('home-count').textContent = list.length + '대';
+  document.querySelectorAll('#sortbar .seg').forEach(b => b.classList.toggle('on', b.dataset.sort === sortBy));
+
+  if (list.length) {
+    $('home-list').innerHTML = list.map(it => {
+      const tone = TONE[it.type] || TONE['휴대용'];
+      const est = curPlan.x ? it.day * curDays * 2 : Math.round(it.day * curDays * (1 - curPlan.o / 100));
+      const ph = it.photos && it.photos.length ? `<img src="${esc(it.photos[0])}" alt="">` : iconSvg(it.cat, tone[0]);
+      return `<div class="item-wrap">
+        <button class="item" data-open-det="${it.id}">
+          <div class="item-illus" style="background:${tone[1]}">${ph}</div>
+          <div class="item-main">
+            <div class="item-name">${esc(it.brand)} ${esc(it.model)}</div>
+            <div class="item-meta">${esc(it.cat)} · ${esc(it.type)} · ${it.year}년식</div>
+            <div class="tag-badge">케어 인증 ${esc(it.grade)}등급 · ${esc(it.washed || today())} 세척</div>
+            <div class="item-price"><b>${won(est)}</b><span>${curPlan.x ? '급행 ' + curDays + '일' : ' ' + curDays + '일 대여료'}</span></div>
+          </div>
+        </button>
+        <button class="favbtn" data-fav="${it.id}" aria-label="찜하기">${heartSvg(isFav(it.id))}</button>
+      </div>`;
+    }).join('');
+  } else {
+    $('home-list').innerHTML = `<div class="empty">
+      <div class="empty-t">찾으시는 조건의 제품이 아직 입고 대기 중이에요</div>
+      <div class="empty-s">원하시는 모델을 남겨 주시면 케어센터 입고 시 우선 연결해 드려요.</div>
+      <button id="req-wanted-btn" class="btn-dark">입고 요청 남기기</button>
+    </div>`;
+  }
+
+  let myHtml = '';
+  if (S.rentals.length || S.washOrders.length) {
+    myHtml += `<div class="my-box"><div class="my-title">이용현황</div>`;
+    S.rentals.slice().reverse().forEach(r => {
+      const it = S.items.find(x => x.id === r.itemId) || { brand: '제품', model: '' };
+      if (r.open) {
+        let dline = '';
+        if (r.startAt) {
+          const end = r.startAt + r.days * 86400000, left = Math.ceil((end - Date.now()) / 86400000);
+          dline = `<span class="pip ${left <= 3 ? 'warn' : ''}">${left >= 0 ? 'D-' + left : '반납 지남'}</span>`;
+        }
+        myHtml += `<div class="card-box">
+          <div class="row"><b>${esc(it.brand)} ${esc(it.model)} (${r.days}일)</b>${dline || '<span class="pip">예약됨</span>'}</div>
+          <div style="font-size:12px;color:var(--mute)">${r.startAt ? '반납 예정 ' + dayOf(r.startAt + r.days * 86400000) + ' · ' : ''}예상 자동결제 ${won(r.total)} · ${esc(r.payName)}</div>
+          <button class="btn-soft" data-ret-done="${r.id}">반납하기 · 자동결제 영수증 보기</button>
+        </div>`;
+      } else {
+        myHtml += `<button class="card-box" data-open-rcp="${r.id}" style="text-align:left;width:100%;background:var(--mint-bg);border:1px dashed var(--mint);box-shadow:none">
+          <div class="row"><b style="color:var(--mint-dk)">${esc(it.brand)} ${esc(it.model)} · 반납·결제 완료</b><span style="font-size:12.5px;font-weight:700;color:var(--mint-dk);white-space:nowrap">영수증 ›</span></div>
+          <div style="font-size:12px;color:var(--mint-dk)">자동결제 ${won(r.total)} · 보증금 보류 해제</div>
+        </button>`;
+      }
+    });
+    S.washOrders.slice(-1).forEach(w => {
+      const phs = w.photos || [];
+      myHtml += `<div class="card-box" style="background:var(--coral-bg);border:1px dashed #F2C7BB;box-shadow:none">
+        <div class="row"><b style="color:var(--coral-dk)">단독 세척 예약 · ${esc(w.itemLabel)}</b><span style="font-size:12px;font-weight:700;color:var(--coral-dk);white-space:nowrap">${esc(w.day)} 수거</span></div>
+        <div style="font-size:12px;color:var(--coral-dk)">${esc(w.wayLabel)} · 세척 후 ${won(w.total)} 자동결제</div>
+        ${phs.length ? `<div class="ph-strip" style="margin-top:2px">${phs.map(u => `<img src="${esc(u)}" alt="">`).join('')}</div>` : ''}
+      </div>`;
+    });
+    myHtml += `</div>`;
+  }
+  $('home-my-rentals').innerHTML = myHtml;
+}
+
+/* ── 렌더: 상세 ── */
+function renderDetail() {
+  const it = S.items.find(x => x.id === detId) || S.items[0];
+  if (!it) { $('det-title').textContent = '불러오는 중…'; return; }
+  detId = it.id;
+  const tone = TONE[it.type] || TONE['휴대용'];
+  $('det-hero').style.background = tone[1];
+  $('det-illus').innerHTML = it.photos && it.photos.length
+    ? `<img src="${esc(it.photos[0])}" alt="" style="width:100%;height:100%;object-fit:cover">`
+    : iconSvg(it.cat, tone[0], 156, 128);
+  $('det-sub').textContent = `${it.cat} · ${it.type} · ${it.year}년식`;
+  $('det-title').textContent = `${it.brand} ${it.model}`;
+  $('det-price').innerHTML = `<b>하루 ${won(it.day)}</b><span>· 케어센터 인증</span>`;
+  $('det-grade').textContent = (it.grade || 'A') + '등급';
+  $('det-fav').innerHTML = heartSvg(isFav(it.id));
+  $('det-checks').innerHTML = INSPECT.map(c => `<div class="ck-i"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#B1383A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>${c}</div>`).join('');
+  $('det-washed').textContent = `${it.washed || today()} 마지막 케어 완료 · 케어센터 검수 통과`;
+  $('det-plans').innerHTML = PLANS.map((p, i) => `<button class="pill ${p.x ? 'x' : ''} ${i === detPlan ? 'on' : ''}" data-dplan="${i}">${plabel(p)}<span>${psub(p)}</span></button>`).join('');
+  const xd = $('det-xdays');
+  xd.classList.toggle('on', !!PLANS[detPlan].x);
+  if (PLANS[detPlan].x) xd.querySelectorAll('.xb').forEach(b => b.classList.toggle('on', +b.dataset.xd === xDays));
+  $('det-ways').innerHTML = WAYS.map((w, i) => `<button class="pill ${i === detWay ? 'on' : ''}" data-dway="${i}">${w.label}<span>${w.sub}</span></button>`).join('');
+  $('det-opts').innerHTML = OPTS.map((o, i) => `<button class="opt ${detOpts[i] ? 'on' : ''}" data-dopt="${i}"><span class="bx">${detOpts[i] ? '✓' : ''}</span><span style="flex:1;text-align:left">${o.label}</span><span style="font-weight:700;font-family:var(--mono);font-size:13px">${won(o.p)}</span></button>`).join('');
+  const cur = PLANS[detPlan], way = WAYS[detWay], curDays = pdays(cur);
+  const base = it.day * curDays, disc = cur.x ? 0 : base * cur.o / 100, xFee = cur.x ? base : 0;
+  const opt = OPTS.reduce((s, o, i) => s + (detOpts[i] ? o.p : 0), 0), total = base - disc + xFee + CARE_FEE + way.fee + opt, dep = DEPOSIT[it.type] || 50000;
+  const discRow = cur.ext ? '연장 할인 10%' : '장기 할인';
+  const careRow = cur.ext ? '케어비 1회 부과 (연장 포함)' : '케어비 (반납 후 검수·세척)';
+  $('det-sum').innerHTML = `<div class="sum-t">예상 요금</div>
+    <div class="row"><span>대여료 ${won(it.day)} × ${curDays}일</span><span>${won(base)}</span></div>
+    ${cur.x ? `<div class="row xx"><span>급행 할증 (2배)</span><span>+${won(xFee)}</span></div>` : ''}
+    ${disc ? `<div class="row disc"><span>${discRow}</span><span>-${won(disc)}</span></div>` : ''}
+    <div class="row"><span>${careRow}</span><span>${won(CARE_FEE)}</span></div>
+    <div class="row"><span>${way.fee ? '배송·회수비 (왕복)' : '배송·회수비 (방문 수령 면제)'}</span><span>${won(way.fee)}</span></div>
+    ${opt ? `<div class="row"><span>함께 빌리기</span><span>${won(opt)}</span></div>` : ''}
+    <div class="row tot"><span>반납 후 자동결제</span><span>${won(total)}</span></div>
+    <div class="row note"><span>보증금 ${won(dep)}</span><span>결제 아님 · 카드 한도만 보류</span></div>`;
+  const pm = methods[selPay] || methods[0];
+  $('det-pay-name').textContent = `${pm.name} · 자동결제`;
+  $('det-book-main').textContent = cur.x ? `급행 ${curDays}일 예약하기` : cur.ext ? `연장 30일 예약하기` : `${curDays}일 예약하기`;
+  $('det-book-sub').textContent = `지금 결제 0원 · 반납 후 ${won(total)} 자동결제`;
+}
+
+/* ── 렌더: 결제수단 ── */
+function renderPay() {
+  $('pay-list').innerHTML = methods.map((m, i) => `<button class="pm ${i === selPay ? 'on' : ''}" data-psel="${i}">
+    <span class="mark" style="background:${m.bg}">${esc(m.mark)}</span>
+    <span style="flex:1;min-width:0"><span class="nm">${esc(m.name)}</span><span class="nt">${esc(m.note)}</span></span>
+    <span class="def">${i === selPay ? '기본' : ''}</span>
+  </button>`).join('');
+}
+
+/* ── 렌더: 영수증 ── */
+function renderReceipt() {
+  const r = S.rentals.find(x => x.id === rcpRentalId) || S.rentals[S.rentals.length - 1];
+  if (!r) { $('rcp-total').textContent = '0원'; return; }
+  rcpRentalId = r.id;
+  const it = S.items.find(x => x.id === r.itemId) || { brand: '유모차', model: '', type: '휴대용' };
+  $('rcp-sub').textContent = `${it.brand} ${it.model} · ${r.days}일 대여 · 반납 검수 통과`;
+  $('rcp-total').textContent = won(r.total);
+  $('rcp-lines').innerHTML = `<div class="row"><span>대여료</span><span>${won(r.base)}</span></div>
+    ${r.xFee ? `<div class="row xx"><span>급행 할증 (2배)</span><span>+${won(r.xFee)}</span></div>` : ''}
+    ${r.disc ? `<div class="row disc"><span>${r.ext ? '연장 할인 10%' : '장기 할인'}</span><span>-${won(r.disc)}</span></div>` : ''}
+    <div class="row"><span>케어비</span><span>${won(CARE_FEE)}</span></div>
+    <div class="row"><span>${esc(r.delivLabel)}</span><span>${won(r.delivFee)}</span></div>
+    ${r.optFee ? `<div class="row"><span>함께 빌리기 · ${esc(r.optLabel)}</span><span>${won(r.optFee)}</span></div>` : ''}
+    <div class="row tot"><span>결제 금액</span><span>${won(r.total)}</span></div>
+    <div class="row note"><span>${esc(r.payName)}</span><span>일시불</span></div>`;
+  const dep = DEPOSIT[it.type] || 50000;
+  $('rcp-dep').innerHTML = `<span><b>보증금 ${won(dep)}</b> 보류 해제</span><span style="font-size:11.5px">카드사에 따라 1~3일</span>`;
+  const stars = r.rating || 5;
+  $('rcp-stars').innerHTML = [1, 2, 3, 4, 5].map(n => `<button data-rstar="${n}" style="width:42px;height:42px;background:transparent;padding:0"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="${n <= stars ? '#E5A93C' : '#EFE6DA'}"/></svg></button>`).join('');
+  const favBtn = $('rcp-fav');
+  if (stars === 5) { favBtn.style.display = 'inline-block'; favBtn.textContent = r.fav ? '단골 제품으로 저장됨' : '이 제품 다음에 또 빌리기'; favBtn.style.background = r.fav ? 'var(--mint-dk)' : '#fff'; favBtn.style.color = r.fav ? '#fff' : 'var(--mint-dk)'; }
+  else { favBtn.style.display = 'none'; }
+  const wo = S.washOrders.length ? S.washOrders[S.washOrders.length - 1] : null;
+  const wph = wo && wo.photos ? wo.photos : [];
+  const boxEl = $('rcp-wash-photos');
+  if (wph.length) {
+    boxEl.classList.add('on');
+    boxEl.innerHTML = `<div class="t">맡기신 유모차·카시트 사진 ${wph.length}장</div><div class="ph-strip">${wph.map(u => `<img src="${esc(u)}" alt="">`).join('')}</div>`;
+  } else { boxEl.classList.remove('on'); boxEl.innerHTML = ''; }
+}
+
+/* ── 렌더: 세척 사진/예약 ── */
+function renderWashPhotos() {
+  const tag = washTag(), list = SC.photos.list(tag);
+  const lab = WASH_ITEMS[washI].label + ' 상태';
+  $('wash-photo-cap').textContent = WASH_ITEMS[washI].label === '둘 다' ? '유모차·카시트 상태' : lab;
+  $('wash-photo-n').textContent = list.length + '/' + PH_MAX;
+  const tiles = list.map(o => `<div class="ph-t"><img src="${o.dataUrl}" alt=""><span class="ph-lb">${esc(o.label || lab)}</span><button class="ph-x" data-phdel="${o._k}" aria-label="사진 지우기">×</button></div>`).join('');
+  const room = list.length < PH_MAX;
+  $('wash-photos').innerHTML = tiles + (room ? `<label class="ph-add"><input type="file" accept="image/*" data-phadd="${tag}">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#B1383A" stroke-width="1.7" stroke-linejoin="round"><path d="M3.5 8.6h3.1L8 6.4h8l1.4 2.2h3.1v10.2h-17z"/><circle cx="12" cy="13.6" r="3.3"/></svg>
+    <span>사진 올리기</span></label>` : '');
+}
+function renderWash() {
+  $('wash-items').innerHTML = WASH_ITEMS.map((x, k) => `<button class="pill coral ${k === washI ? 'on' : ''}" data-wi="${k}">${x.label}<span>${won(x.p)}</span></button>`).join('');
+  $('wash-ways').innerHTML = WASH_WAYS.map((x, k) => `<button class="pill coral ${k === washW ? 'on' : ''}" data-ww="${k}">${x.label}<span>${x.sub}</span></button>`).join('');
+  $('wash-days').innerHTML = WASH_DAYS.map((x, k) => `<button class="pill coral ${k === washD ? 'on' : ''}" data-wd="${k}">${x.label}<span>${x.sub}</span></button>`).join('');
+  renderWashPhotos();
+  const it = WASH_ITEMS[washI], w = WASH_WAYS[washW], pm = methods[selPay] || methods[0], total = it.p + w.fee;
+  $('wash-sum').innerHTML = `<div class="row"><span>${it.label} 분해 세척·살균</span><span>${won(it.p)}</span></div>
+    <div class="row"><span>${w.fee ? '수거·배달비 (왕복)' : '수거·배달비 (직접 방문 면제)'}</span><span>${won(w.fee)}</span></div>
+    <div class="row tot"><span>세척 후 자동결제</span><span>${won(total)}</span></div>
+    <div class="row note"><span>${esc(pm.name)} · 세척을 마치고 돌려드린 뒤 결제돼요</span></div>`;
+  $('wash-book').textContent = `세척 예약하기 · ${won(total)}`;
+}
+
+function render() {
+  if (curScr === 'home') renderHome();
+  else if (curScr === 'detail') renderDetail();
+  else if (curScr === 'pay') renderPay();
+  else if (curScr === 'receipt') renderReceipt();
+  else if (curScr === 'wash') renderWash();
+}
+
+/* ── 사진 붙이기 ── */
+document.addEventListener('change', e => {
+  const t = e.target;
+  const tag = t && t.dataset ? t.dataset.phadd : null;
+  if (!tag) return;
+  const f = t.files && t.files[0];
+  try { t.value = ''; } catch (err) { }
+  if (!f) return;
+  const label = WASH_ITEMS[washI].label + ' 상태';
+  const msg = $('wash-photo-msg');
+  msg.textContent = ''; msg.classList.remove('on');
+  SC.readPhoto(f, (err, res) => {
+    if (err) { msg.textContent = err; msg.classList.add('on'); return; }
+    const r = SC.photos.add(tag, { dataUrl: res.dataUrl, w: res.w, h: res.h, at: Date.now(), label: label }, PH_MAX);
+    if (r === 'full') { msg.textContent = '사진은 최대 ' + PH_MAX + '장까지 붙일 수 있어요.'; msg.classList.add('on'); return; }
+    renderWashPhotos();
+    toast('사진을 붙였어요.');
+  });
+});
+
+/* ── 클릭 처리 ── */
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+
+  if (d.phdel) { SC.photos.del(d.phdel); renderWashPhotos(); return; }
+  if (d.acat) { askCat = d.acat; if (askCat === '세척') { go('wash'); return; } renderHome(); return; }
+  if (d.aplan !== undefined) { detPlan = +d.aplan; renderHome(); return; }
+  if (d.xd) { xDays = +d.xd; renderDetail(); return; }
+  if (d.f) { filter = d.f; renderHome(); return; }
+  if (d.sort) { sortBy = d.sort; renderHome(); return; }
+  if (d.fav) { const id = d.fav; setFav(id, !isFav(id)); renderHome(); toast(isFav(id) ? '찜한 제품에 담았어요.' : '찜을 풀었어요.'); return; }
+  if (d.detfav) { setFav(detId, !isFav(detId)); renderDetail(); toast(isFav(detId) ? '찜한 제품에 담았어요.' : '찜을 풀었어요.'); return; }
+  if (b.id === 'ask-submit') { $('home-results').scrollIntoView({ behavior: 'smooth' }); toast('조건에 맞는 케어 완료 제품을 모았어요!'); return; }
+
+  if (b.id === 'req-wanted-btn') {
+    if (!auth) { go('login'); return; }
+    b.disabled = true;
+    try {
+      await SC.insert('wanted_reqs', { id: uid('q'), renter: auth.name || '', renter_phone: auth.phone || '', cat: askCat, type: filter, days: pdays(PLANS[detPlan]), query: query.trim(), matched: false });
+      toast('입고 요청이 접수됐어요!');
+    } catch (err) { toast('요청을 보내지 못했어요.'); }
+    b.disabled = false; return;
+  }
+
+  if (b.id === 'go-wash') { go('wash'); return; }
+  if (d.openDet) { detId = d.openDet; detWay = 0; detOpts = [true, false, false]; go('detail'); return; }
+  if (b.id === 'det-back') { go('home'); return; }
+  if (d.dplan !== undefined) { detPlan = +d.dplan; renderDetail(); return; }
+  if (d.dway !== undefined) { detWay = +d.dway; renderDetail(); return; }
+  if (d.dopt !== undefined) { detOpts[+d.dopt] = !detOpts[+d.dopt]; renderDetail(); return; }
+  if (b.id === 'det-pay-btn' || b.id === 'rcp-chg-pay') { go('pay'); return; }
+  if (b.id === 'pay-back') { go(prevScr || 'detail'); return; }
+  if (d.psel !== undefined) { selPay = +d.psel; savePay(); renderPay(); toast('기본 결제수단을 바꿨어요.'); return; }
+  if (b.id === 'pay-add-toggle') { $('pay-add-form').style.display = 'flex'; $('pay-new-name').focus(); return; }
+  if (b.id === 'pay-add-cancel') { $('pay-add-form').style.display = 'none'; return; }
+
+  if (b.id === 'det-book') {
+    const it = S.items.find(x => x.id === detId); if (!it || saving) return;
+    if (!auth || !auth.phone) { toast('먼저 로그인해 주세요.'); go('login'); return; }
+    saving = true; b.disabled = true;
+    const cur = PLANS[detPlan], way = WAYS[detWay], pm = methods[selPay] || methods[0], curDays = pdays(cur);
+    const base = it.day * curDays, disc = cur.x ? 0 : base * cur.o / 100, xFee = cur.x ? base : 0;
+    const optFee = OPTS.reduce((s, o, i) => s + (detOpts[i] ? o.p : 0), 0);
+    const optLabel = OPTS.filter((_, i) => detOpts[i]).map(o => o.label).join(', ');
+    const total = base - disc + xFee + CARE_FEE + way.fee + optFee;
+    try {
+      await SC.insert('rentals', {
+        id: uid('r'), item_id: it.id, renter: auth.name || '', renter_phone: auth.phone || '', renter_area: auth.area || '',
+        days: curDays, base: base, disc: Math.round(disc), x_fee: xFee, ext: !!cur.ext,
+        deliv_fee: way.fee, deliv_label: way.label, opt_fee: optFee, opt_label: optLabel,
+        total: Math.round(total), pay_name: pm.name, open: true, rating: 5, fav: false, start_at: new Date().toISOString()
+      });
+      await SC.update('items', it.id, { status: 'rented' });
+      toast('예약 완료! 케어센터에서 배송해 드릴게요.');
+      await load(); go('home');
+    } catch (err) { console.error(err); toast('예약을 저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.'); }
+    saving = false; b.disabled = false; return;
+  }
+
+  if (d.retDone) {
+    const r = S.rentals.find(x => x.id === d.retDone); if (!r || saving) return;
+    saving = true; b.disabled = true;
+    try {
+      await SC.update('rentals', r.id, { open: false });
+      if (r.itemId) await SC.update('items', r.itemId, { status: 'ready' });
+      rcpRentalId = r.id;
+      await load();
+      toast('반납 및 자동결제가 완료됐어요!');
+      go('receipt');
+    } catch (err) { console.error(err); toast('반납 처리를 저장하지 못했어요.'); }
+    saving = false; b.disabled = false; return;
+  }
+
+  if (d.openRcp) { rcpRentalId = d.openRcp; go('receipt'); return; }
+  if (d.rstar) {
+    const r = S.rentals.find(x => x.id === rcpRentalId); if (!r) return;
+    r.rating = +d.rstar; renderReceipt();
+    SC.update('rentals', r.id, { rating: r.rating }).catch(() => { });
+    return;
+  }
+  if (b.id === 'rcp-fav') {
+    const r = S.rentals.find(x => x.id === rcpRentalId); if (!r) return;
+    r.fav = !r.fav; renderReceipt();
+    SC.update('rentals', r.id, { fav: r.fav }).catch(() => { });
+    return;
+  }
+  if (b.id === 'rcp-done') { go('home'); return; }
+  if (b.id === 'wash-back') { askCat = '전체'; go('home'); return; }
+  if (d.wi !== undefined) { washI = +d.wi; renderWash(); return; }
+  if (d.ww !== undefined) { washW = +d.ww; renderWash(); return; }
+  if (d.wd !== undefined) { washD = +d.wd; renderWash(); return; }
+
+  if (b.id === 'wash-book') {
+    if (saving) return;
+    if (!auth || !auth.phone) { toast('먼저 로그인해 주세요.'); go('login'); return; }
+    saving = true; b.disabled = true;
+    const it = WASH_ITEMS[washI], w = WASH_WAYS[washW], day = WASH_DAYS[washD];
+    const id = uid('w');
+    try {
+      const pend = SC.photos.list(washTag());
+      const urls = [];
+      for (let i = 0; i < pend.length; i++) {
+        try { urls.push(await SC.uploadDataUrl('wash/' + id, pend[i].dataUrl)); } catch (e) { console.warn('사진 업로드 실패', e); }
+      }
+      await SC.insert('wash_orders', {
+        id: id, renter: auth.name || '', renter_phone: auth.phone || '',
+        item_label: it.label + ' 분해 세척', way_label: w.label, day: `${day.label}(${day.sub})`,
+        total: it.p + w.fee, status: 'requested', photos: urls
+      });
+      SC.photos.delTag(washTag());
+      washDraft = 'd' + uid();
+      try { sessionStorage.setItem('renter-wash-draft', washDraft); } catch (e) { }
+      const msg = $('wash-photo-msg'); msg.textContent = ''; msg.classList.remove('on');
+      askCat = '전체';
+      await load();
+      toast('단독 세척 예약이 접수됐어요!');
+      go('home');
+    } catch (err) { console.error(err); toast('세척 예약을 저장하지 못했어요.'); }
+    saving = false; b.disabled = false; return;
+  }
+
+  if (d.reset) { askCat = '전체'; filter = '전체'; query = ''; sortBy = 'rec'; detPlan = 2; $('q-search').value = ''; await load(); toast('서버의 최신 목록으로 새로 불러왔어요.'); return; }
+  if (d.logout) { auth = null; saveAuth(); go('login'); toast('로그아웃했어요.'); return; }
+});
+
+/* ── 로그인 ── */
+async function doLogin(name, phone, area) {
+  try {
+    const row = await SC.findPerson('renters', phone);
+    if (row) {
+      await SC.update('renters', row.id, { name: name, area: area });
+      auth = { name: name, phone: phone, area: area, id: row.id };
+    } else {
+      const row2 = await SC.insert('renters', { id: uid('u'), name: name, phone: phone, area: area, history: '신규 가입', status: '신규', cls: 'b-wait' });
+      auth = { name: name, phone: phone, area: area, id: row2 ? row2.id : '' };
+    }
+    saveAuth();
+    await load();
+    go('home');
+    toast(`${name} 님으로 로그인했어요!`);
+  } catch (e) {
+    console.error(e);
+    toast('로그인 정보를 저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+  }
+}
+$('login-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('auth-name').value.trim(), phone = $('auth-phone').value.trim(), area = $('auth-area').value.trim();
+  if (!name || !phone || !area) return;
+  doLogin(name, phone, area);
+});
+$('demo-login-btn').addEventListener('click', () => { doLogin('정세훈', '010-8858-0399', '창원 의창구 팔용동'); });
+$('q-search').addEventListener('input', e => { query = e.target.value; renderHome(); });
+$('pay-add-form').addEventListener('submit', e => {
+  e.preventDefault(); const name = $('pay-new-name').value.trim(); if (!name) return;
+  methods.push({ name: name, note: '등록된 자동결제 수단', mark: 'NEW', bg: '#B1383A' }); selPay = methods.length - 1;
+  $('pay-new-name').value = ''; $('pay-add-form').style.display = 'none'; savePay(); renderPay(); toast('새 결제수단을 등록했어요.');
+});
+
+/* ── 시작 ── */
+SC.watch(() => load());
+(async () => {
+  if (!detId) detId = '';
+  curScr = auth && auth.name ? 'home' : 'login';
+  document.querySelectorAll('.scr').forEach(el => el.classList.toggle('on', el.id === 'scr-' + curScr));
+  await load();
+  render();
+  booted = true;
+})();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>내 유모차·카시트 올리기</title>
+<style>
+:root{
+  color-scheme:light;
+  --paper:#F5F5ED;--card:#FFFFFF;--ink:#292920;--mute:#7E7E6B;--line:#E6E6D6;
+  --mint:#B5B454;--mint-dk:#94932A;--mint-bg:#EEEECE;
+  --coral:#94932A;--coral-dk:#6F6E1E;--coral-bg:#EEEECE;
+  --butter:#C7C666;--butter-dk:#6F6E1E;--butter-bg:#F0F0DF;
+  --sky:#8FB6DE;--sky-bg:#EBF2FB;
+  --r:18px;--r2:24px;--sh:0 10px 28px rgba(43,39,35,.06);
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+html,body{margin:0;padding:0;height:100%}
+body{background:#E6E6D6;color:var(--ink);font:15px/1.55 Pretendard,system-ui,-apple-system,sans-serif}
+button,input,select{font:inherit;font-size:15px;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+.app{
+  width:100%;max-width:460px;min-height:100dvh;margin:0 auto;display:flex;flex-direction:column;position:relative;
+  background-color:var(--paper);
+  background-image:
+    radial-gradient(110% 55% at 100% -6%,#EEEECE 0%,rgba(238,238,206,0) 60%),
+    radial-gradient(90% 46% at -6% 4%,#E6E6D6 0%,rgba(230,230,214,0) 58%),
+    radial-gradient(rgba(41,41,32,.03) .5px,rgba(0,0,0,0) .6px),
+    radial-gradient(rgba(41,41,32,.018) .5px,rgba(0,0,0,0) .6px);
+  background-size:auto,auto,6px 6px,13px 13px;
+  background-position:0 0,0 0,0 0,4px 7px;
+  box-shadow:0 0 40px rgba(43,39,35,.07);
+}
+.scroll{flex:1;overflow-y:auto;padding:0 18px calc(26px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:15px;-webkit-overflow-scrolling:touch}
+
+.topbar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 18px 10px}
+.brand{display:flex;align-items:center;gap:9px}
+.brand-mark{width:30px;height:30px;border-radius:10px;background:var(--ink);display:grid;place-items:center;color:var(--butter);font:700 14px var(--mono)}
+.brand-name{font-family:Jua,Pretendard,sans-serif;font-size:17px;letter-spacing:-.01em}
+.ghost{height:28px;padding:0 10px;border-radius:999px;border:1px solid transparent;background:rgba(255,255,255,.38);font-size:11px;font-weight:600;color:#A79C8D}
+
+.eyebrow{display:inline-flex;align-items:center;gap:6px;font:600 10.5px var(--mono);letter-spacing:.16em;color:var(--butter-dk);text-transform:uppercase}
+.eyebrow i{width:14px;height:1px;background:var(--butter-dk);display:block}
+h1.hello{margin:8px 0 0;font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:27px;line-height:1.24;letter-spacing:-.015em}
+.hello-sub{margin:7px 0 0;font-size:12.5px;color:var(--mute);line-height:1.55}
+
+/* 장부 카드 */
+.ledger{
+  position:relative;background:linear-gradient(145deg,#292920 0%,#3A3A2C 100%);
+  color:#F5F5ED;border-radius:var(--r2);padding:18px 17px 15px;
+  box-shadow:0 14px 30px rgba(41,41,32,.18);overflow:hidden;
+}
+.ledger::before{content:'';position:absolute;right:-36px;top:-42px;width:150px;height:150px;border-radius:50%;
+  background:radial-gradient(circle,rgba(148,147,42,.38) 0%,rgba(148,147,42,0) 72%);pointer-events:none}
+.ledger>*{position:relative}
+.lg-l{font-size:12.5px;font-weight:700;color:rgba(245,245,237,.78);letter-spacing:-.01em;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lg-l span{font:700 10.5px var(--mono);color:#292920;background:#C7C666;border-radius:999px;padding:3px 9px;letter-spacing:.02em}
+.lg-amt{font:700 36px var(--mono);letter-spacing:-.04em;line-height:1.15;margin-top:8px;display:flex;align-items:baseline;gap:4px;color:#FFFFFF}
+.lg-amt em{font:700 15px var(--mono);font-style:normal;color:#C7C666;letter-spacing:0}
+.lg-foot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:13px}
+.lg-stat{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.10);border-radius:12px;padding:8px 9px;display:flex;flex-direction:column;gap:2px}
+.lg-stat span{font-size:10.5px;color:rgba(245,245,237,.65);font-weight:600}
+.lg-stat b{color:#F5F5ED;font:700 13px var(--mono)}
+.lg-note{display:flex;flex-direction:column;gap:4px;font-size:11px;color:rgba(245,245,237,.74);border-top:1px dashed rgba(255,255,255,.16);padding-top:10px;margin-top:12px;line-height:1.45}
+.lg-note-row{display:flex;justify-content:space-between;gap:8px}
+.lg-note-row b{color:#C7C666;font:700 11.5px var(--mono);white-space:nowrap}
+
+.sec-t{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:700;font-size:15px;letter-spacing:-.015em;padding:0 2px}
+.sec-t span{font:600 11.5px var(--mono);color:var(--mute)}
+
+/* 제품 카드 */
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--sh)}
+.p-top{display:flex;gap:12px}
+.pthumb{flex:none;width:76px;height:76px;border-radius:14px;overflow:hidden;display:grid;place-items:center;background:var(--mint-bg)}
+.pthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.pinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.pname{font-weight:700;font-size:15px;letter-spacing:-.015em;line-height:1.3}
+.pmeta{font-size:11.5px;color:var(--mute)}
+.pmeta b{font:700 12px var(--mono);color:var(--ink)}
+.prow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:3px}
+.stamp{display:inline-block;font:700 9.5px var(--mono);letter-spacing:.08em;border:1.2px solid;border-radius:5px;padding:2px 7px;transform:rotate(-2.5deg);white-space:nowrap}
+.st-ready{color:var(--mint-dk);background:var(--mint-bg);border-color:var(--mint)}
+.st-rent{color:#8A6412;background:var(--butter-bg);border-color:var(--butter)}
+.st-wait{color:var(--coral-dk);background:var(--coral-bg);border-color:#F0B7A7}
+.mini{height:30px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:11px;font-weight:700;color:var(--mute);letter-spacing:-.01em}
+.mini.have{color:var(--ink);border-color:#E2D6C5}
+.tgl{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px 0 6px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:11px;font-weight:700;color:var(--mute)}
+.tgl .knob{width:16px;height:16px;border-radius:50%;background:#E4DACC;transition:background .15s}
+.tgl.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.tgl.on .knob{background:var(--butter)}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.sg{display:flex;flex-direction:column;gap:3px}
+.sg i{display:block;height:4px;border-radius:3px;background:#EDE4D7}
+.sg span{font-size:9.5px;color:#B0A79D;text-align:center;letter-spacing:-.02em}
+.sg.done i{background:var(--mint)}
+.sg.now i{background:var(--coral)}
+.sg.done span{color:var(--mute)}
+.sg.now span{color:var(--coral-dk);font-weight:700}
+.earn{font-size:11.5px;color:var(--mint-dk);font-weight:700;border-top:1px dashed var(--line);padding-top:8px;display:flex;justify-content:space-between}
+.earn b{font:700 12.5px var(--mono)}
+
+/* 등록 폼 */
+.owned-box{border:2px solid #2F8F62;border-radius:var(--r2);padding:13px;background:rgba(47,143,98,.045);display:flex;flex-direction:column;gap:10px;box-shadow:0 4px 14px rgba(47,143,98,.08)}
+.owned-box .sec-t{color:#2F8F62;padding:0 2px}
+.reg{background:var(--card);border:2px solid #D9383A;border-radius:var(--r2);padding:15px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;box-shadow:0 4px 14px rgba(217,56,58,.10)}
+.reg-h{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.reg-h b{font-weight:700;font-size:15px;letter-spacing:-.015em;color:#D9383A}
+.reg-h span{font:600 10px var(--mono);letter-spacing:.1em;color:var(--butter-dk)}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:11.5px;font-weight:600;color:var(--mute)}
+.fld input,.fld select{height:46px;border:1px solid var(--line);border-radius:13px;padding:0 12px;font:14.5px Pretendard,sans-serif;color:var(--ink);background:#FBF8F2;width:100%;outline:0}
+.fld input:focus,.fld select:focus{border-color:var(--mint);background:#fff}
+.full{grid-column:1/-1}
+.est{grid-column:1/-1;background:var(--butter-bg);border-radius:13px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:#7A5A14}
+.est b{font:700 15px var(--mono);color:#5F460F}
+.reg-btn{grid-column:1/-1;height:50px;border-radius:15px;background:var(--ink);color:#fff;font-weight:700;font-size:15px;box-shadow:0 8px 18px rgba(41,41,32,.18)}
+
+/* 사진 */
+.ph-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.ph-t{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#F6F1E8}
+.ph-t img{width:100%;height:100%;object-fit:cover;display:block}
+.ph-x{position:absolute;top:2px;right:2px;width:21px;height:21px;border-radius:50%;background:rgba(43,39,35,.7);color:#fff;font-size:13px;line-height:1;display:grid;place-items:center}
+.ph-main{position:absolute;left:3px;top:3px;background:var(--butter);color:#3A2A08;font:700 8px var(--mono);letter-spacing:.06em;border-radius:4px;padding:1px 4px}
+.ph-lb{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(to top,rgba(43,39,35,.78),rgba(43,39,35,0));color:#fff;font-size:9px;font-weight:600;padding:7px 3px 3px;text-align:center;letter-spacing:-.02em}
+.ph-add{position:relative;aspect-ratio:1;border-radius:12px;border:1.5px dashed var(--mint);background:rgba(237,247,241,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--mint-dk);font-size:9.5px;font-weight:700;line-height:1.2;text-align:center;overflow:hidden;padding:2px}
+.ph-add input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.ph-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.ph-head .t{font-weight:700;font-size:12.5px}
+.ph-head .n{font:600 10.5px var(--mono);color:var(--mute)}
+.ph-hint{font-size:11px;color:var(--mute);line-height:1.5;margin-top:8px}
+.ph-msg{font-size:11px;color:var(--coral-dk);background:var(--coral-bg);border-radius:10px;padding:7px 9px;margin-top:8px;line-height:1.45;display:none}
+.ph-msg.on{display:block}
+
+/* 사진 시트 */
+.sheet{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:460px;z-index:60;display:none}
+.sheet.on{display:block}
+.sheet-bg{position:fixed;left:0;right:0;top:0;bottom:0;background:rgba(43,39,35,.34)}
+.sheet-in{position:relative;background:var(--paper);border-radius:22px 22px 0 0;padding:14px 16px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(43,39,35,.16);border-top:1.5px dashed var(--mint)}
+.sheet-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.sheet-h b{font-weight:700;font-size:15px;letter-spacing:-.015em}
+.sheet-x{width:30px;height:30px;border-radius:50%;background:#fff;border:1px solid var(--line);color:var(--mute);font-size:15px;line-height:1;display:grid;place-items:center}
+
+.toast{position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;padding:11px 18px;border-radius:13px;font-size:13.5px;z-index:70;transition:transform .28s cubic-bezier(.2,.8,.3,1);max-width:88vw;text-align:center;box-shadow:0 10px 26px rgba(43,39,35,.28);pointer-events:none}
+.toast.on{transform:translateX(-50%) translateY(0)}
+
+/* 로그인 화면 */
+.login-wrap{flex:1;display:flex;flex-direction:column;justify-content:center;padding:18px 18px calc(32px + env(safe-area-inset-bottom));gap:16px}
+.login-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r2);padding:20px 18px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--sh)}
+.login-card h2{margin:0;font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:23px;line-height:1.25}
+.login-card p{margin:0;font-size:12.5px;color:var(--mute);line-height:1.5}
+.login-btn{height:50px;border-radius:15px;background:var(--ink);color:#fff;font-weight:700;font-size:15px;box-shadow:0 8px 18px rgba(41,41,32,.18)}
+.login-demo{height:42px;border-radius:13px;background:var(--mint-bg);color:var(--ink);border:1px solid var(--mint);font-weight:700;font-size:13px}
+.user-chip{display:inline-flex;align-items:center;gap:6px;background:var(--mint-bg);border:1px solid var(--mint);color:var(--ink);border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:700;margin-top:8px}
+.top-acts{display:flex;align-items:center;gap:6px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand">
+      <span class="brand-mark">₩</span>
+      <span class="brand-name">내 유모차·카시트 올리기</span>
+    </div>
+    <div class="top-acts">
+      <button class="ghost" id="reset-btn" style="display:none">초기화</button>
+      <button class="ghost" id="logout-btn" style="display:none">로그아웃</button>
+    </div>
+  </div>
+
+  <div class="login-wrap" id="login-view">
+    <div>
+      <span class="eyebrow"><i></i>Supplier Sign In</span>
+      <h1 class="hello">내 유모차·카시트로<br>매달 정산받기</h1>
+      <p class="hello-sub">수거 안내와 매월 10일 정산금 입금을 위해 먼저 로그인해 주세요.</p>
+    </div>
+    <form class="login-card" id="login-form">
+      <h2>공급자 로그인</h2>
+      <p>휴대폰 번호와 수거 동네만 입력하면 바로 시작할 수 있어요.</p>
+      <label class="fld">이름<input id="auth-name" required placeholder="예: 정세훈"></label>
+      <label class="fld">휴대폰 번호<input id="auth-phone" type="tel" required placeholder="010-0000-0000"></label>
+      <label class="fld">수거 동네<input id="auth-area" required placeholder="예: 창원 의창구 팔용동"></label>
+      <label class="fld">정산 계좌번호 (선택)<input id="auth-bank" placeholder="예: 카카오뱅크 3333-01-1234567"></label>
+      <button type="submit" class="login-btn">로그인하고 내 장부 열기</button>
+      <button type="button" id="demo-login-btn" class="login-demo">테스트 계정으로 바로 체험하기</button>
+    </form>
+  </div>
+
+  <div class="scroll" id="main-view" style="display:none">
+    <div>
+      <span class="eyebrow"><i></i>Supplier Ledger</span>
+      <h1 class="hello">내 유모차·카시트로<br>매달 정산받는 장부</h1>
+      <p class="hello-sub">제품을 등록하면 케어센터가 수거·세척·대여를 맡고, 대여료의 50%를 정산해 드려요.</p>
+      <div class="user-chip" id="user-chip"></div>
+    </div>
+
+    <div id="lend-stat" class="ledger"></div>
+
+    <div class="owned-box">
+      <div class="sec-t">보유제품 <span id="mine-count">0대</span></div>
+      <div id="lend-mine" style="display:flex;flex-direction:column;gap:10px"></div>
+    </div>
+
+    <form id="lend-form" class="reg">
+      <div class="reg-h"><b>새 제품 등록</b><span>PHOTO → CARE</span></div>
+      <label class="fld">품목<select id="l-cat"><option>유모차</option><option>카시트</option></select></label>
+      <label class="fld">종류<select id="l-type"><option>휴대용</option><option>절충형</option><option>디럭스</option><option>쌍둥이</option><option>카시트</option></select></label>
+      <label class="fld">브랜드<input id="l-brand" required placeholder="예: 부가부"></label>
+      <label class="fld">모델명<input id="l-model" required placeholder="예: 버터플라이"></label>
+      <label class="fld full">하루 대여료(원)<input id="l-day" type="number" min="500" step="100" value="2400"></label>
+
+      <div class="full">
+        <div class="ph-head"><span class="t">제품 사진</span><span class="n" id="new-photo-n">0/4</span></div>
+        <div class="ph-grid" id="new-photos"></div>
+        <div class="ph-hint">유모차는 전체 모습이 보이게, 카시트는 시트와 벨트가 함께 보이게 찍어 둔 사진을 올려 주세요. 이 사진은 케어센터가 검수할 때 함께 보고, 대여자에게 보이는 대표 사진이 돼요.</div>
+        <div class="ph-msg" id="new-photo-msg"></div>
+      </div>
+
+      <div class="est"><span>월 15일 대여 시 내 몫 (50%)</span><b id="l-est-val">18,000원</b></div>
+      <button type="submit" class="reg-btn">등록</button>
+    </form>
+  </div>
+
+  <div class="sheet" id="sheet">
+    <div class="sheet-bg" data-sheetclose="1"></div>
+    <div class="sheet-in">
+      <div class="sheet-h"><b id="sheet-title">제품 사진</b><button class="sheet-x" data-sheetclose="1">×</button></div>
+      <div class="ph-grid" id="sheet-grid"></div>
+      <div class="ph-hint" id="sheet-hint">첫 번째 사진이 대표 사진이 돼요. 유모차는 전체 모습이, 카시트는 시트와 벨트가 함께 보이게 찍어 둔 사진을 올려 주세요.</div>
+      <div class="ph-msg" id="sheet-msg"></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="common.js"></script>
+<script>
+/* =====================================================================
+   공급자 앱 (supplier.html) — Supabase 연동판
+   내 제품 등록·사진 업로드·상태 토글·정산 장부가 DB에 저장됩니다.
+   ===================================================================== */
+{
+const AUTH_KEY = 'stroller-supplier-auth-v1';
+const $ = id => document.getElementById(id);
+const won = SC.won, num = SC.num, esc = SC.esc, uid = SC.uid;
+const TONE = { 휴대용: ['#94932A', '#EEEECE'], 절충형: ['#7E7E6B', '#E6E6D6'], 디럭스: ['#6F6E1E', '#F0F0DF'], 쌍둥이: ['#292920', '#E6E6D6'], 카시트: ['#94932A', '#F5F5ED'] };
+const PH_MAX = 4;
+
+let auth = null;
+try { auth = JSON.parse(localStorage.getItem(AUTH_KEY)); } catch (e) { }
+const saveAuth = () => { try { if (auth) localStorage.setItem(AUTH_KEY, JSON.stringify(auth)); else localStorage.removeItem(AUTH_KEY); } catch (e) { } };
+
+const S = { items: [], rentals: [] };
+let sheetTag = null, saving = false;
+
+function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2300); }
+
+function illSvg(type, cat) {
+  const tone = TONE[type] || TONE['휴대용'];
+  const inner = cat === '카시트'
+    ? `<svg width="52" height="44" viewBox="0 0 120 100"><path d="M36 16c0-4 4-6 10-6h26c8 0 14 6 14 14v32l12 18c2 4 0 10-6 10H36c-8 0-12-6-12-14V44c0-16 12-28 12-28z" fill="${tone[0]}"/><path d="M44 26h28v26H44z" fill="#fff" opacity=".45"/><path d="M38 66h46" stroke="#2B2723" stroke-width="5" stroke-linecap="round"/></svg>`
+    : `<svg width="52" height="44" viewBox="0 0 120 100"><path d="M22 18a40 40 0 0 1 56 0L50 48Z" fill="${tone[0]}"/><path d="M50 48h44l-8 18H36Z" fill="${tone[0]}" opacity=".55"/><path d="M94 48l10-30h8" fill="none" stroke="${tone[0]}" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="86" r="10" fill="none" stroke="${tone[0]}" stroke-width="5"/><circle cx="90" cy="86" r="10" fill="none" stroke="${tone[0]}" stroke-width="5"/></svg>`;
+  return { bg: tone[1], inner: inner };
+}
+
+const myPhone = () => String((auth && auth.phone) || '').replace(/[^0-9]/g, '');
+const myItems = () => S.items.filter(it => (auth && auth.id && it.supplier_id === auth.id) || (myPhone() && String(it.phone || '').replace(/[^0-9]/g, '') === myPhone()));
+
+async function load() {
+  try {
+    const [items, rentals] = await Promise.all([SC.list('items', 'created_at'), SC.list('rentals', 'created_at')]);
+    S.items = items.map(r => ({
+      id: r.id, cat: r.cat, brand: r.brand, model: r.model, type: r.type, year: r.model_year,
+      day: r.day, status: r.status, earned: r.earned || 0, photos: r.photos || [],
+      owner: r.owner, phone: r.phone, area: r.area, supplier_id: r.supplier_id, note: r.note || ''
+    }));
+    S.rentals = rentals;
+    render();
+  } catch (e) {
+    console.error(e);
+    toast('서버에서 장부를 못 불러왔어요. 잠시 뒤 다시 열어 주세요.');
+  }
+}
+
+function shareOf(itemIdList) {
+  return S.rentals.filter(r => itemIdList.includes(r.item_id))
+    .reduce((s, r) => s + Math.round(((r.base || 0) - (r.disc || 0)) * 0.5), 0);
+}
+
+function renderAuth() {
+  const logged = !!(auth && auth.name);
+  $('login-view').style.display = logged ? 'none' : 'flex';
+  $('main-view').style.display = logged ? 'flex' : 'none';
+  $('reset-btn').style.display = logged ? 'inline-block' : 'none';
+  $('logout-btn').style.display = logged ? 'inline-block' : 'none';
+  if (logged) $('user-chip').textContent = `${auth.name} 님 · ${auth.area}${auth.bank ? ' · ' + auth.bank : ''}`;
+}
+
+function render() {
+  renderAuth();
+  if (!auth || !auth.name) return;
+  const mine = myItems();
+  const ids = mine.map(m => m.id);
+  const totalEarn = shareOf(ids);
+  const renting = mine.filter(x => x.status === 'rented').length;
+
+  $('lend-stat').innerHTML = `
+    <div class="lg-l">이번 달 예상 정산 <span>내 몫 50%</span></div>
+    <div class="lg-amt">${num(totalEarn)}<em>원</em></div>
+    <div class="lg-foot">
+      <div class="lg-stat"><span>등록 제품</span><b>${mine.length}대</b></div>
+      <div class="lg-stat"><span>대여 중</span><b>${renting}대</b></div>
+      <div class="lg-stat"><span>정산일</span><b>매월 10일</b></div>
+    </div>
+    <div class="lg-note">
+      <div class="lg-note-row"><span>급행 1~2일 (2배 · 2,400원×2일×2)</span><b>내 몫 4,800원</b></div>
+      <div class="lg-note-row"><span>연장 30일 (50:50 · 2,400원×30일)</span><b>내 몫 36,000원</b></div>
+      <div class="lg-note-row"><span>지급 계좌</span><b>${esc((auth && auth.bank) || '미등록 (로그인 시 입력)')}</b></div>
+    </div>`;
+  $('mine-count').textContent = mine.length + '대';
+
+  const ST_MAP = { registered: -1, pickup: 0, inspect: 1, wash: 2, ship: 3, ready: 3, rented: 4 };
+  const ST_TXT = { registered: '등록 완료', pickup: '수거 대기', inspect: '상태 검수', wash: '세탁·살균', ship: '출고 준비', ready: '대여 가능', rented: '대여 중' };
+  const LAB = ['수거', '검수', '세탁', '대여가능', '대여중'];
+
+  $('lend-mine').innerHTML = mine.map(m => {
+    const idx = ST_MAP[m.status] !== undefined ? ST_MAP[m.status] : 0;
+    const stc = idx === 4 ? 'st-rent' : idx === 3 ? 'st-ready' : 'st-wait';
+    const phs = m.photos || [];
+    const ill = illSvg(m.type, m.cat);
+    const canToggle = m.status === 'ready' || m.status === 'rented';
+    const earned = shareOf([m.id]);
+    return `<div class="pcard">
+      <div class="p-top">
+        <div class="pthumb" style="background:${phs.length ? '#F3EDE3' : ill.bg}">${phs.length ? `<img src="${esc(phs[0])}" alt="">` : ill.inner}</div>
+        <div class="pinfo">
+          <div class="pname">${esc(m.brand)} ${esc(m.model)}</div>
+          <div class="pmeta">${esc(m.cat)} · ${esc(m.type)} · <b>${num(m.day)}원</b>/일</div>
+          <div class="prow">
+            ${canToggle ? `<button class="tgl ${m.status === 'rented' ? 'on' : ''}" data-toggle="${m.id}"><span class="knob"></span>${m.status === 'rented' ? '대여 중' : '대여 가능'}</button>` : `<span class="stamp ${stc}">${ST_TXT[m.status] || m.status}</span>`}
+            <button class="mini ${phs.length ? 'have' : ''}" data-photo="${m.id}">${phs.length ? '사진 ' + phs.length : '사진 추가'}</button>
+          </div>
+        </div>
+      </div>
+      <div class="steps">${LAB.map((l, k) => `<div class="sg ${k < idx ? 'done' : k === idx ? 'now' : ''}"><i></i><span>${l}</span></div>`).join('')}</div>
+      ${earned ? `<div class="earn"><span>누적 정산 몫</span><b>${won(earned)}</b></div>` : ''}
+    </div>`;
+  }).join('');
+  renderNewPhotos();
+}
+
+/* ── 사진 ── */
+function photoParts(tag) {
+  const item = tag.indexOf('item:') === 0 ? S.items.find(x => x.id === tag.slice(5)) : null;
+  const stored = item ? (item.photos || []) : [];
+  const pend = tag === 'draft:new' ? SC.photos.list(tag) : [];
+  return { item: item, stored: stored, pend: pend, all: stored.length + pend.length };
+}
+function gridHtml(tag, label, withMain) {
+  const p = photoParts(tag);
+  const stored = p.stored.map((u, i) => `<div class="ph-t"><img src="${esc(u)}" alt="">${withMain && i === 0 ? '<span class="ph-main">대표</span>' : ''}<span class="ph-lb">${esc(label)}</span><button class="ph-x" data-phel="${i}" data-phtag="${tag}" aria-label="사진 지우기">×</button></div>`).join('');
+  const pend = p.pend.map((o, k) => `<div class="ph-t"><img src="${o.dataUrl}" alt=""><span class="ph-lb">저장 대기</span><button class="ph-x" data-phdel="${o._k}" aria-label="사진 지우기">×</button></div>`).join('');
+  const room = p.all < PH_MAX;
+  return {
+    html: stored + pend + (room ? `<label class="ph-add"><input type="file" accept="image/*" data-phadd="${tag}">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#94932A" stroke-width="1.7" stroke-linejoin="round"><path d="M3.5 8.6h3.1L8 6.4h8l1.4 2.2h3.1v10.2h-17z"/><circle cx="12" cy="13.6" r="3.3"/></svg>
+      <span>제품 사진<br>올리기</span></label>` : ''),
+    n: p.all
+  };
+}
+function renderNewPhotos() {
+  const g = gridHtml('draft:new', '내 제품', true);
+  $('new-photos').innerHTML = g.html;
+  $('new-photo-n').textContent = g.n + '/' + PH_MAX;
+}
+function renderSheet() {
+  if (!sheetTag) return;
+  const g = gridHtml(sheetTag, '내 제품', true);
+  $('sheet-grid').innerHTML = g.html;
+  const m = S.items.find(x => x.id === sheetTag);
+  $('sheet-title').textContent = m ? `${m.brand} ${m.model} 사진` : '제품 사진';
+}
+function openSheet(tag) { sheetTag = tag; $('sheet-msg').textContent = ''; $('sheet-msg').classList.remove('on'); renderSheet(); $('sheet').classList.add('on'); }
+function closeSheet() { $('sheet').classList.remove('on'); sheetTag = null; }
+
+document.addEventListener('change', async e => {
+  const t = e.target;
+  const tag = t && t.dataset ? t.dataset.phadd : null;
+  if (!tag) return;
+  const f = t.files && t.files[0];
+  try { t.value = ''; } catch (err) { }
+  if (!f) return;
+  const isDraft = tag === 'draft:new';
+  const msgEl = isDraft ? $('new-photo-msg') : $('sheet-msg');
+  msgEl.textContent = ''; msgEl.classList.remove('on');
+  const label = isDraft ? ($('l-cat').value || '제품') + ' 제품' : ((S.items.find(x => x.id === tag.slice(5)) || {}).cat || '제품') + ' 제품';
+  SC.readPhoto(f, async (err, res) => {
+    if (err) { msgEl.textContent = err; msgEl.classList.add('on'); return; }
+    if (isDraft) {
+      const r = SC.photos.add(tag, { dataUrl: res.dataUrl, w: res.w, h: res.h, at: Date.now(), label: label }, PH_MAX);
+      if (r === 'full') { msgEl.textContent = '사진은 최대 ' + PH_MAX + '장까지 붙일 수 있어요.'; msgEl.classList.add('on'); return; }
+      renderNewPhotos();
+      toast('제품 사진을 붙였어요. (등록을 누르면 저장돼요)');
+      return;
+    }
+    const item = S.items.find(x => x.id === tag.slice(5));
+    if (!item) return;
+    if ((item.photos || []).length >= PH_MAX) { msgEl.textContent = '사진은 최대 ' + PH_MAX + '장까지예요.'; msgEl.classList.add('on'); return; }
+    try {
+      const url = await SC.uploadDataUrl('items/' + item.id, res.dataUrl);
+      const photos = (item.photos || []).concat([url]);
+      await SC.update('items', item.id, { photos: photos });
+      toast('제품 사진을 저장했어요.');
+      await load();
+      renderSheet();
+    } catch (err2) { console.error(err2); msgEl.textContent = '사진을 올리지 못했어요. 잠시 뒤 다시 시도해 주세요.'; msgEl.classList.add('on'); }
+  });
+});
+
+$('l-day').addEventListener('input', e => {
+  const v = Math.max(0, +e.target.value || 0);
+  $('l-est-val').textContent = won(v * 15 * 0.5);
+});
+
+$('lend-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (saving) return;
+  const brand = $('l-brand').value.trim(), model = $('l-model').value.trim();
+  if (!brand || !model) return;
+  saving = true;
+  const btn = e.target.querySelector('.reg-btn'); if (btn) btn.disabled = true;
+  const id = uid('i');
+  try {
+    const urls = [];
+    const pend = SC.photos.list('draft:new');
+    for (let i = 0; i < pend.length; i++) {
+      try { urls.push(await SC.uploadDataUrl('items/' + id, pend[i].dataUrl)); } catch (err) { console.warn(err); }
+    }
+    await SC.insert('items', {
+      id: id, cat: $('l-cat').value, brand: brand, model: model, type: $('l-type').value,
+      day: Math.max(500, +$('l-day').value || 2400), status: 'pickup', grade: '', washed: '', checks: [],
+      owner: auth.name || '', phone: auth.phone || '', area: auth.area || '',
+      supplier_id: (auth && auth.id) || null, photos: urls, earned: 0
+    });
+    SC.photos.delTag('draft:new');
+    e.target.reset();
+    $('l-est-val').textContent = '18,000원';
+    $('new-photo-msg').textContent = ''; $('new-photo-msg').classList.remove('on');
+    toast('보유제품에 등록됐어요! 케어센터가 수거해 갑니다.');
+    await load();
+  } catch (err) { console.error(err); toast('제품을 등록하지 못했어요. 잠시 뒤 다시 시도해 주세요.'); }
+  saving = false; if (btn) btn.disabled = false;
+});
+
+/* ── 로그인 ── */
+async function doLogin(name, phone, area, bank) {
+  try {
+    const row = await SC.findPerson('suppliers', phone);
+    if (row) {
+      await SC.update('suppliers', row.id, { name: name, area: area, bank: bank || row.bank || '' });
+      auth = { id: row.id, name: name, phone: phone, area: area, bank: bank || row.bank || '' };
+    } else {
+      const row2 = await SC.insert('suppliers', { id: uid('s'), name: name, phone: phone, area: area, bank: bank || '', items: '', earned: 0, paid: false });
+      auth = { id: row2 ? row2.id : '', name: name, phone: phone, area: area, bank: bank || '' };
+    }
+    saveAuth();
+    await load();
+    toast(`${name} 님으로 로그인했어요!`);
+  } catch (e) { console.error(e); toast('로그인 정보를 저장하지 못했어요.'); }
+}
+$('login-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('auth-name').value.trim(), phone = $('auth-phone').value.trim(), area = $('auth-area').value.trim(), bank = $('auth-bank').value.trim();
+  if (!name || !phone || !area) return;
+  doLogin(name, phone, area, bank);
+});
+$('demo-login-btn').addEventListener('click', () => { doLogin('정세훈', '010-8858-0399', '창원 의창구 팔용동', '카카오뱅크 3333-01-1234567'); });
+$('logout-btn').addEventListener('click', () => { auth = null; saveAuth(); render(); toast('로그아웃했어요.'); });
+$('reset-btn').addEventListener('click', async () => { await load(); toast('서버의 최신 장부로 새로 불러왔어요.'); });
+
+/* ── 클릭 ── */
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+
+  if (d.sheetclose) { closeSheet(); return; }
+  if (d.phdel) { SC.photos.del(d.phdel); renderNewPhotos(); if (sheetTag) renderSheet(); return; }
+  if (d.phel !== undefined) {
+    const item = S.items.find(x => x.id === String(d.phtag).slice(5));
+    if (!item) return;
+    const photos = (item.photos || []).slice(); photos.splice(+d.phel, 1);
+    try { await SC.update('items', item.id, { photos: photos }); await load(); renderSheet(); toast('사진을 지웠어요.'); }
+    catch (err) { toast('사진을 지우지 못했어요.'); }
+    return;
+  }
+  if (d.photo) { openSheet('item:' + d.photo); return; }
+  if (d.toggle) {
+    const m = S.items.find(x => x.id === d.toggle); if (!m) return;
+    const next = m.status === 'rented' ? 'ready' : 'rented';
+    b.disabled = true;
+    try {
+      await SC.update('items', m.id, { status: next });
+      toast(next === 'rented' ? '대여 중으로 바꿨어요.' : '다시 대여 가능으로 바꿨어요.');
+      await load();
+    } catch (err) { toast('상태를 바꾸지 못했어요.'); b.disabled = false; }
+    return;
+  }
+});
+
+SC.watch(() => load());
+render();
+load();
+}
+</script>
+</body>
+</html>
