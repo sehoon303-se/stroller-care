@@ -439,7 +439,7 @@ function render() {
       const ph = (it.before && it.before[0]) || (it.after && it.after[0]) || (it.photos && it.photos[0]);
       return `<div class="card" style="flex-direction:row;align-items:center;gap:11px">
         ${ph ? `<div class="ithumb"><img src="${esc(ph)}" alt=""></div>` : ''}
-        <div class="card-l" style="flex:1"><div class="card-title">${esc(it.brand)} ${esc(it.model)}</div><div class="card-sub">${LINE_BADGE(LINE_OF(it.cat))}${it.cat} · ${it.type} · ${esc(it.owner)}${it.phone ? ` (${esc(it.phone)})` : ''} · ${num(it.day)}원/일</div></div>
+        <div class="card-l" style="flex:1"><div class="card-title">${esc(it.brand)} ${esc(it.model)}</div><div class="card-sub">${LINE_BADGE(LINE_OF(it.cat))}${it.cat}${it.type && it.type !== it.cat ? ' · ' + it.type : ''} · ${esc(it.owner)}${it.phone ? ` (${esc(it.phone)})` : ''} · ${num(it.day)}원/일</div></div>
         <span class="badge ${ST_CLS[it.status] || 'b-wait'}">${ST_TXT[it.status] || it.status}</span>
       </div>`;
     }).join('');
