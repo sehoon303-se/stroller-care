@@ -178,7 +178,8 @@ body{background:#F1DFCB}
 .reg-h span{color:var(--mute)}
 .st-ready{color:var(--mint-dk);background:var(--mint-bg);border-color:var(--mint)}
 .ln{font-weight:800;font-size:9.5px;border-radius:5px;padding:1px 5px;background:var(--mint-bg);color:#2A7C3D}
-.ln[data-line="리보카 Bounce"]{background:var(--coral-bg);color:var(--coral-dk)}'''
+.ln[data-line="리보카 Bounce"]{background:var(--coral-bg);color:var(--coral-dk)}
+.ln[data-line="리보카 Ride"]{background:var(--brand-bg);color:#117F89}'''
 
 # 관리자 앱(admin) — 운영 화면: 아쿠아 + 아이보리
 CSS_ADMIN = '''/* ===== 리보카 RiBoCa 브랜드 ===== */
