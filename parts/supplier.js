@@ -7,9 +7,9 @@ const AUTH_KEY = 'stroller-supplier-auth-v1';
 const $ = id => document.getElementById(id);
 const won = SC.won, num = SC.num, esc = SC.esc, uid = SC.uid;
 const TONE = { 휴대용: ['#94932A', '#EEEECE'], 절충형: ['#7E7E6B', '#E6E6D6'], 디럭스: ['#6F6E1E', '#F0F0DF'], 쌍둥이: ['#292920', '#E6E6D6'], 카시트: ['#94932A', '#F5F5ED'], 유아차: ['#8A6A3C', '#F7F0E4'], 아기식탁의자: ['#7A6E8E', '#F1EEF7'], 신생아침대: ['#5E7F86', '#EAF2F3'], '유아 전동차': ['#B1383A', '#F5E8E8'], '웨건': ['#5E7F86', '#EAF2F3'], '붕붕카': ['#B9892F', '#FDF4E1'], '바운서': ['#7A6E8E', '#F1EEF7'], '점퍼루': ['#8A6A3C', '#F7F0E4'], '쏘서': ['#5E86B5', '#EBF2FB'] };
-/* 서비스 라인: Little Ride(타는 것) · Little Bounce(흔들고 뛰는 것) · Little Care(세척만 맡기기) */
+/* 서비스 메뉴: 리보카 Ride(타는 것) · 리보카 Bounce(흔들고 뛰는 것) · 리보카 Care(세척만 맡기기) · 리보카 Share(맡기고 수익 받기) */
 const BOUNCE_CATS = ['바운서', '점퍼루', '쏘서'];
-const LINE_OF = cat => (BOUNCE_CATS.indexOf(cat) >= 0 ? 'Little Bounce' : 'Little Ride');
+const LINE_OF = cat => (BOUNCE_CATS.indexOf(cat) >= 0 ? '리보카 Bounce' : '리보카 Ride');
 const PH_MAX = 4;
 
 let auth = null;
@@ -209,7 +209,7 @@ $('l-day').addEventListener('input', e => {
   $('l-est-val').textContent = won(v * 15 * 0.5);
 });
 /* 품목을 바꾸면 종류 선택지와 서비스 라인 표시를 바꿔 줍니다 */
-function syncLine() { const el = $('l-line'); if (el) { const cat = $('l-cat').value, ln = LINE_OF(cat); el.textContent = `${ln} · ${ln === 'Little Bounce' ? '흔들고 뛰는 것' : '타는 것'}`; } }
+function syncLine() { const el = $('l-line'); if (el) { const cat = $('l-cat').value, ln = LINE_OF(cat); el.textContent = `${ln} · ${ln === '리보카 Bounce' ? '흔들고 뛰는 것' : '타는 것'}`; } }
 $('l-cat').addEventListener('change', e => {
   const cat = e.target.value;
   const map = { '유모차': ['휴대용', '절충형', '디럭스', '쌍둥이'], '카시트': ['카시트'], '유아차': ['유아차'], '유아 전동차': ['유아 전동차'], '웨건': ['웨건'], '붕붕카': ['붕붕카'], '아기식탁의자': ['아기식탁의자'], '신생아침대': ['신생아침대'], '바운서': ['바운서'], '점퍼루': ['점퍼루'], '쏘서': ['쏘서'] };

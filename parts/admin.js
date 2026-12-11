@@ -6,9 +6,9 @@
 {
 const $ = id => document.getElementById(id);
 const won = SC.won, num = SC.num, esc = SC.esc, uid = SC.uid;
-/* 서비스 라인: Little Ride(타는 것) · Little Bounce(흔들고 뛐는 것) · Little Care(세척만 맡기기) */
+/* 서비스 메뉴: 리보카 Ride(타는 것) · 리보카 Bounce(흔들고 뛰는 것) · 리보카 Care(세척만 맡기기) · 리보카 Share(맡기고 수익 받기) */
 const BOUNCE_CATS = ['바운서', '점퍼루', '쏘서'];
-const LINE_OF = cat => (BOUNCE_CATS.indexOf(cat) >= 0 ? 'Little Bounce' : 'Little Ride');
+const LINE_OF = cat => (BOUNCE_CATS.indexOf(cat) >= 0 ? '리보카 Bounce' : '리보카 Ride');
 const LINE_BADGE = (line) => `<span style="font-size:9.5px;font-weight:800;color:var(--accent);background:var(--accent-bg);border-radius:5px;padding:1px 5px;margin-right:4px">${line}</span>`;
 const INSPECT = ['프레임·바디 휨·균열 없음', '바퀴·ISOFIX 고정 정상', '브레이크·잠금 작동', '안전벨트·버클 정상', '캐노피·시트 손상 없음', '접이·각도 조절 정상'];
 const WASH_STEPS = ['시트·커버 분리', '시트·벨트 세탁', '프레임·바디 세척', '고온 스팀·UV-C 살균', '완전 건조·재조립'];
@@ -300,7 +300,7 @@ function render() {
       return `<div class="card"><div class="card-head"><div class="card-l"><div class="card-title">${esc(it.brand)} ${esc(it.model)} (${r.days}일)</div><div class="card-sub">${LINE_BADGE(LINE_OF(it.cat))}${esc(r.renter)} · ${won(r.total)}</div></div><span class="badge ${r.open ? 'b-go' : 'b-mute'}">${r.open ? '진행중' : '정산완료'}</span></div></div>`;
     }).join('');
     html += `<div class="sec-t">단독 세척 접수 <span>${S.washOrders.length}건</span></div>`;
-    html += S.washOrders.map(w => `<div class="card"><div class="card-head"><div class="card-l"><div class="card-title">${esc(w.renter)} · ${esc(w.itemLabel)}</div><div class="card-sub">${LINE_BADGE('Little Care')}${esc(w.wayLabel)} · ${won(w.total)}</div></div><span class="badge b-wait">${esc(w.day)}</span></div></div>`).join('');
+    html += S.washOrders.map(w => `<div class="card"><div class="card-head"><div class="card-l"><div class="card-title">${esc(w.renter)} · ${esc(w.itemLabel)}</div><div class="card-sub">${LINE_BADGE('리보카 Care')}${esc(w.wayLabel)} · ${won(w.total)}</div></div><span class="badge b-wait">${esc(w.day)}</span></div></div>`).join('');
   } else if (adminTab === 'revenue') {
     const payouts = S.suppliers.map(s => Object.assign({}, s, { calc: supEarn(s) })).filter(s => s.calc > 0);
     const pendingSum = payouts.filter(s => !s.paid).reduce((a, s) => a + s.calc, 0);

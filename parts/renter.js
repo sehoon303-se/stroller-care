@@ -5,11 +5,11 @@
 {
 const AUTH_KEY = 'stroller-renter-auth-v1';
 const PAY_KEY = 'stroller-renter-pay-v1';
-/* 서비스 라인: Little Ride(타는 것) · Little Bounce(흔들고 뛰는 것) · Little Care(세척만 맡기기) */
+/* 서비스 메뉴: 리보카 Ride(타는 것) · 리보카 Bounce(흔들고 뛰는 것) · 리보카 Care(세척만 맡기기) · 리보카 Share(맡기고 수익 받기) */
 const BOUNCE_CATS = ['바운서', '점퍼루', '쏘서'];
 const RIDE_CATS = ['전체', '유모차', '카시트', '유아차', '유아 전동차', '웨건', '붕붕카', '아기식탁의자', '신생아침대'];
-const LINES = [{ id: '전체', name: '전체', sub: '모든 서비스' }, { id: 'Little Ride', name: 'Little Ride', sub: '타는 것' }, { id: 'Little Bounce', name: 'Little Bounce', sub: '흔들고 뛰는 것' }, { id: 'Little Care', name: 'Little Care', sub: '세척만 맡기기' }];
-const LINE_OF = cat => (BOUNCE_CATS.indexOf(cat) >= 0 ? 'Little Bounce' : 'Little Ride');
+const LINES = [{ id: '전체', name: '전체', sub: '모든 서비스' }, { id: '리보카 Ride', name: '리보카 Ride', sub: '타는 것' }, { id: '리보카 Bounce', name: '리보카 Bounce', sub: '흔들고 뛰는 것' }, { id: '리보카 Care', name: '리보카 Care', sub: '세척만 맡기기' }, { id: '리보카 Share', name: '리보카 Share', sub: '맡기고 수익 받기 ↗' }];
+const LINE_OF = cat => (BOUNCE_CATS.indexOf(cat) >= 0 ? '리보카 Bounce' : '리보카 Ride');
 const TYPES = ['전체', '휴대용', '절충형', '디럭스', '쌍둥이', '카시트'];
 const TONE = { 휴대용: ['#B1383A', '#F3E7E7'], 절충형: ['#5E86B5', '#EBF2FB'], 디럭스: ['#8E2B2D', '#F5E8E8'], 쌍둥이: ['#B9892F', '#FDF4E1'], 카시트: ['#846D6E', '#E9D9DA'], 유아차: ['#8A6A3C', '#F7F0E4'], 아기식탁의자: ['#7A6E8E', '#F1EEF7'], 신생아침대: ['#5E7F86', '#EAF2F3'], '유아 전동차': ['#B1383A', '#F5E8E8'], '웨건': ['#5E7F86', '#EAF2F3'], '붕붕카': ['#B9892F', '#FDF4E1'], '바운서': ['#7A6E8E', '#F1EEF7'], '점퍼루': ['#8A6A3C', '#F7F0E4'], '쏘서': ['#5E86B5', '#EBF2FB'] };
 const DEPOSIT = { 휴대용: 50000, 절충형: 80000, 디럭스: 120000, 쌍둥이: 120000, 카시트: 80000, 유아차: 100000, 아기식탁의자: 60000, 신생아침대: 80000, '유아 전동차': 150000, '웨건': 100000, '붕붕카': 30000, '바운서': 30000, '점퍼루': 30000, '쏘서': 30000 };
@@ -111,11 +111,11 @@ async function load() {
 /* ── 렌더: 홈 ── */
 function renderHome() {
   if (auth && auth.name) $('renter-chip').textContent = `${auth.name} 님 · ${auth.area}`;
-  $('ask-line').innerHTML = LINES.map(l => `<button class="pill ${line === l.id ? 'on' : ''}" style="min-height:48px;font-size:12px;padding:6px 3px" data-line="${l.id}"><b style="font-weight:700">${l.name}</b><span>${l.sub}</span></button>`).join('');
-  const chipCats = line === 'Little Bounce' ? ['전체'].concat(BOUNCE_CATS) : RIDE_CATS;
+  $('ask-line').innerHTML = LINES.map(l => `<button class="pill ${line === l.id ? 'on' : ''}" style="min-height:48px;font-size:12px;padding:6px 3px${l.id === '전체' ? ';grid-column:1/-1' : ''}" data-line="${l.id}"><b style="font-weight:700">${l.name}</b><span>${l.sub}</span></button>`).join('');
+  const chipCats = line === '리보카 Bounce' ? ['전체'].concat(BOUNCE_CATS) : RIDE_CATS;
   if (chipCats.indexOf(askCat) < 0) askCat = '전체';
   $('ask-cat').innerHTML = chipCats.map(c => `<button class="pill ${askCat === c ? 'on' : ''}" style="min-height:44px;font-size:12.5px" data-acat="${c}">${c}</button>`).join('');
-  const typeOpts = line === 'Little Bounce' ? (askCat === '전체' ? ['전체'].concat(BOUNCE_CATS) : ['전체', askCat])
+  const typeOpts = line === '리보카 Bounce' ? (askCat === '전체' ? ['전체'].concat(BOUNCE_CATS) : ['전체', askCat])
     : askCat === '카시트' ? ['카시트']
     : askCat === '유모차' ? ['전체', '휴대용', '절충형', '디럭스', '쌍둥이']
     : askCat === '전체' ? TYPES : ['전체', askCat];
@@ -131,7 +131,7 @@ function renderHome() {
   else if (sortBy === 'new') list.sort((a, b) => String(b.washed || '').localeCompare(String(a.washed || '')));
   const curPlan = PLANS[detPlan], curDays = pdays(curPlan);
   const lineHead = (askCat === '전체' ? (line === '전체' ? '전체 라인' : line) : (line === '전체' ? askCat : `${line} · ${askCat}`));
-  $('home-res-title').textContent = (askCat === '전체' && line === '전체') ? 'Little Ride · 지금 바로 대여 가능' : `${lineHead} · ${curPlan.x ? '급행 ' + curDays + '일' : curDays + '일'} 기준`;
+  $('home-res-title').textContent = (askCat === '전체' && line === '전체') ? '리보카 Ride · 지금 바로 대여 가능' : `${lineHead} · ${curPlan.x ? '급행 ' + curDays + '일' : curDays + '일'} 기준`;
   $('home-count').textContent = list.length + '대';
   document.querySelectorAll('#sortbar .seg').forEach(b => b.classList.toggle('on', b.dataset.sort === sortBy));
 
@@ -339,7 +339,11 @@ document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
 
   if (d.phdel) { SC.photos.del(d.phdel); renderWashPhotos(); return; }
-  if (d.line) { if (d.line === 'Little Care') { go('wash'); return; } line = d.line; renderHome(); return; }
+  if (d.line) {
+    if (d.line === '리보카 Care') { go('wash'); return; }
+    if (d.line === '리보카 Share') { location.href = 'supplier.html'; return; }
+    line = d.line; renderHome(); return;
+  }
   if (d.acat) { askCat = d.acat; renderHome(); return; }
   if (d.aplan !== undefined) { detPlan = +d.aplan; renderHome(); return; }
   if (d.xd) { xDays = +d.xd; renderDetail(); return; }
@@ -441,7 +445,7 @@ document.addEventListener('click', async e => {
       }
       await SC.insert('wash_orders', {
         id: id, renter: auth.name || '', renter_phone: auth.phone || '',
-        item_label: 'Little Care · ' + it.label + ' 분해 세척', way_label: w.label, day: `${day.label}(${day.sub})`,
+        item_label: '리보카 Care · ' + it.label + ' 분해 세척', way_label: w.label, day: `${day.label}(${day.sub})`,
         total: it.p + w.fee, status: 'requested', photos: urls
       });
       SC.photos.delTag(washTag());

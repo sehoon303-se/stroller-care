@@ -6,9 +6,9 @@
 const AUTH_KEY = 'stroller-staff-auth-v1';
 const $ = id => document.getElementById(id);
 const esc = SC.esc, won = SC.won, num = SC.num;
-/* 서비스 라인: Little Ride(타는 것) · Little Bounce(흔들고 뛐는 것) */
+/* 서비스 메뉴: 리보카 Ride(타는 것) · 리보카 Bounce(흔들고 뛰는 것) */
 const BOUNCE_CATS = ['바운서', '점퍼루', '쏘서'];
-const LINE_OF = cat => (BOUNCE_CATS.indexOf(cat) >= 0 ? 'Little Bounce' : 'Little Ride');
+const LINE_OF = cat => (BOUNCE_CATS.indexOf(cat) >= 0 ? '리보카 Bounce' : '리보카 Ride');
 const LINE_BADGE = (line) => `<span style="font-size:9.5px;font-weight:800;color:var(--accent);background:var(--accent-bg);border-radius:5px;padding:1px 5px;margin-right:4px">${line}</span>`;
 const KIND = { pickup: '수거', inspect: '검수', wash: '세척', ship: '출고' };
 const CHECKS = {

@@ -11,7 +11,7 @@ language plpgsql as $$
 begin new.updated_at = now(); return new; end $$;
 
 -- ---------------------------------------------------------------------
--- 1) items — 리틀라이드 품목 (Little Ride: 타는 것 / Little Bounce: 흔들고 뛰는 것)
+-- 1) items — 리보카 RiBoCa 품목 (리보카 Ride: 타는 것 / 리보카 Bounce: 흔들고 뛰는 것 / 리보카 Care·Share 서비스)
 --    상태 흐름: registered → pickup → inspect → wash → ship → ready ⇄ rented
 -- ---------------------------------------------------------------------
 create table if not exists public.items (

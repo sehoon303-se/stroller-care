@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>리틀라이드 매니저</title>
+<title>리보카 RiBoCa 매니저 · 아이 탈것·놀이기구 케어 렌탈</title>
 <style>
 :root{
   color-scheme:light;
@@ -80,7 +80,7 @@ a{text-decoration:none}
 <body>
 <div class="app">
   <div class="topbar">
-    <div class="brand"><span class="brand-dot"></span>리틀라이드 매니저</div>
+    <div class="brand"><span class="brand-dot"></span>리보카 <em style="font-style:normal;font:700 10px var(--mono);letter-spacing:.08em;color:var(--mute);margin-left:2px;position:relative;top:-1px"><b style="font-weight:900;color:var(--accent)">R</b>i<b style="font-weight:900;color:var(--accent)">B</b>o<b style="font-weight:900;color:var(--accent)">C</b>a</em> 매니저</div>
     <div class="top-acts">
       <button class="ghost" id="reset-btn" style="display:none">초기화</button>
       <button class="ghost" id="logout-btn" style="display:none">로그아웃</button>
@@ -116,9 +116,9 @@ a{text-decoration:none}
 const AUTH_KEY = 'stroller-staff-auth-v1';
 const $ = id => document.getElementById(id);
 const esc = SC.esc, won = SC.won, num = SC.num;
-/* 서비스 라인: Little Ride(타는 것) · Little Bounce(흔들고 뛐는 것) */
+/* 서비스 메뉴: 리보카 Ride(타는 것) · 리보카 Bounce(흔들고 뛰는 것) */
 const BOUNCE_CATS = ['바운서', '점퍼루', '쏘서'];
-const LINE_OF = cat => (BOUNCE_CATS.indexOf(cat) >= 0 ? 'Little Bounce' : 'Little Ride');
+const LINE_OF = cat => (BOUNCE_CATS.indexOf(cat) >= 0 ? '리보카 Bounce' : '리보카 Ride');
 const LINE_BADGE = (line) => `<span style="font-size:9.5px;font-weight:800;color:var(--accent);background:var(--accent-bg);border-radius:5px;padding:1px 5px;margin-right:4px">${line}</span>`;
 const KIND = { pickup: '수거', inspect: '검수', wash: '세척', ship: '출고' };
 const CHECKS = {
