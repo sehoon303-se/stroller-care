@@ -6,7 +6,7 @@
 <link rel="icon" type="image/png" sizes="512x512" href="assets/riboca-logo.png?v=20261212b">
 <link rel="shortcut icon" href="assets/riboca-logo.png?v=20261212b">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=20261212b">
-<meta name="theme-color" content="#F6FCFD">
+<meta name="theme-color" content="#FFFFFF">
 
 <title>리보카 RiBoCa · 아이 탈것·놀이기구 케어 렌탈</title>
 <style>
@@ -274,23 +274,18 @@ h1.det-title{margin:3px 0 0;font-family:Jua,Pretendard,sans-serif;font-weight:40
 /* ===== 리보카 RiBoCa 브랜드 ===== */
 :root{
   color-scheme:light;
-  --paper:#F6FCFD;--card:#FFFFFF;--ink:#3B4042;--mute:#55595B;--line:#D8E9EC;
-  --sh:0 10px 28px rgba(59,72,75,.07);
+  --paper:#FFFFFF;--card:#FFFFFF;--ink:#191F28;--mute:#4E5968;--line:#EAECEF;--soft:#F8F9FB;
+  --sh:0 1px 2px rgba(25,31,40,.04),0 8px 22px rgba(25,31,40,.05);
   --mint:#34CBD6;--mint-dk:#149BA6;--mint-bg:#E3F7F9;
   --coral:#FD623C;--coral-dk:#D8401F;--coral-bg:#FFEAE3;
   --butter:#F7CE7A;--butter-bg:#FDF4E1;--sky:#8FB6DE;--sky-bg:#EBF2FB;
   --care:#65C17A;--care-dk:#2F9447;--care-bg:#EAF6EC;
   --cream:#F8DEC4;--ivory:#FBECDD;--charcoal:#55595B;
 }
-body{background:#E4F1F4}
-.app{background-image:
-  radial-gradient(120% 62% at 6% -8%,#FFFFFF 0%,rgba(255,255,255,0) 62%),
-  radial-gradient(90% 50% at 104% 0%,#DDF3F8 0%,rgba(221,243,248,0) 56%),
-  radial-gradient(70% 44% at 50% 106%,#E9F7EE 0%,rgba(233,247,238,0) 60%),
-  radial-gradient(rgba(85,95,97,.03) .5px,rgba(0,0,0,0) .6px),
-  radial-gradient(rgba(85,95,97,.018) .5px,rgba(0,0,0,0) .6px);
-  background-size:auto,auto,auto,6px 6px,13px 13px;background-position:0 0,0 0,0 0,0 0,4px 7px}
-.sticky-cta{background:rgba(248,253,254,.94)}
+body{background:#F7F8FA}
+.app{background-image:none;box-shadow:none;border-radius:0}
+@media (min-width:520px){.app{box-shadow:0 0 0 1px #EEF0F3,0 24px 60px rgba(25,31,40,.06)}}
+.sticky-cta{background:rgba(255,255,255,.96);box-shadow:0 -1px 0 var(--line)}
 
 /* 로고 */
 .brand-mark.logo{width:36px;height:36px;border-radius:11px;background:#fff;box-shadow:0 4px 10px rgba(85,89,91,.16);overflow:hidden;display:block;flex:none}
@@ -314,11 +309,11 @@ body{background:#E4F1F4}
 .ln{font-weight:700;color:#117F89}
 .ln.bounce{color:var(--coral-dk)}
 
-/* 리보카 Care = 민트 */
-.wash-hero{background:var(--care-bg);border-color:#CDE9D5}
+/* 리보카 Care = 민트 포인트 (큰 판은 흰 바탕 + 민트 왼쪽 선) */
+.wash-hero{background:#FFFFFF;border-color:var(--line);border-left:3px solid var(--care)}
 .wash-hero h2{color:#226B37}
-.wash-hero p{color:#38794A}
-.wash-cta{background:var(--care-bg);border-color:#CDE9D5}
+.wash-hero p{color:#4E5968}
+.wash-cta{background:#FFFFFF;border-color:var(--line);border-left:3px solid var(--care)}
 .wash-cta .wash-ico{background:var(--care-dk)}
 .wash-cta .ws,.wash-cta .wa{color:#2A7038}
 #wash-items .pill.coral.on,#wash-ways .pill.coral.on,#wash-days .pill.coral.on{background:var(--care-bg);border-color:var(--care);color:#2A7C3D;box-shadow:inset 0 0 0 1px var(--care)}
@@ -330,17 +325,17 @@ body{background:#E4F1F4}
 .avail{color:#2A7C3D;border-color:var(--care)}
 .chip.on{background:var(--mint-dk)}
 .eyebrow i{background:var(--mint)}
-/* ── 2026-12-12 밝은 바탕 ── */
-.fld input,.fld select{background:#F4FBFC}
-.pill,.search,.opt,.sum,.rate,.form-add input,.gbtn,.ba-col,.asg,.mgr-form input,.cust-box,.lock-time{background:#F4FBFC}
-.ph-t{background:#EFF8FA}
-.sum,.rate{border-color:#CFE7EB}
-.sum .tot{border-top-color:#CFE7EB}
-.opt .bx{border-color:#D5E6EA}
-.tgl .knob{background:#E7F1F3}
-.search input::placeholder,.fld input::placeholder{color:#98A6A9}
-.hero::after{background:linear-gradient(to top,rgba(255,255,255,.62),rgba(255,255,255,0))}
-.ck-i{color:#4F5557}
+/* ── 2026-12-12 모던 화이트 바탕 ── */
+.fld input,.fld select{background:#F8F9FB;border-color:#EAECEF}
+.pill,.search,.opt,.sum,.rate,.form-add input,.gbtn,.ba-col,.asg,.mgr-form input,.cust-box,.lock-time{background:#F8F9FB}
+.ph-t{background:#F2F4F6}
+.sum,.rate{border-color:#EAECEF}
+.sum .tot{border-top-color:#EAECEF}
+.opt .bx{border-color:#E5E8EB}
+.tgl .knob{background:#FFFFFF;box-shadow:0 1px 3px rgba(25,31,40,.18)}
+.search input::placeholder,.fld input::placeholder{color:#8B95A1}
+.hero::after{background:linear-gradient(to top,rgba(255,255,255,.55),rgba(255,255,255,0))}
+.ck-i{color:#4E5968}
 </style>
 </head>
 <body>
@@ -449,7 +444,7 @@ body{background:#E4F1F4}
           </span>
           <span class="wa">›</span>
         </button>
-        <a class="wash-cta" href="supplier.html" style="text-decoration:none;background:var(--mint-bg);border-color:var(--mint)">
+        <a class="wash-cta" href="supplier.html" style="text-decoration:none;background:#FFFFFF;border-left-color:var(--mint)">
           <span class="wash-ico" style="background:var(--mint-dk)"><svg width="26" height="26" viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21h30v18H9z"/><path d="M9 21 7 13h34l-2 8"/><path d="M19 27h10M24 22v10"/></svg></span>
           <span style="flex:1">
             <span class="wt">리보카 Share · 내 아이 물건 맡기고 수익 받기</span>
