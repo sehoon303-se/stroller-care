@@ -13,8 +13,17 @@
 #   Coral Bounce#FD623C  (진한 톤 #D8401F)
 #   Mint Care   #65C17A  (진한 톤 #2F9447)
 #   Charcoal    #55595B
-#   Warm Cream  #F8DEC4
-#   Soft Ivory  #FBECDD
+#   Warm Cream  #F8DEC4  (포인트로만: 진한 카드 위 글자·토글 손잡이)
+#   Soft Ivory  #FBECDD  (팔레트 기준값 — 앱 바탕으로는 더 밝은 톤을 씁니다)
+#
+# [2026-12-12 사용자 요청] "앱 베이지 바탕화면의 갈색 계열이 너무 어둡다"
+#   → 앱 바탕을 크림·베이지에서 아주 옅은 아쿠아(#F6FCFD)·민트 틴트로 바꿉니다.
+#     · 앱 바탕(paper)  #F6FCFD  (화이트에 가까운 아쿠아 틴트)
+#     · 바깥 배경(body) #E4F1F4  (옅은 아쿠아 그레이)
+#     · 선(line)        #D8E9EC  (따뜻한 베이지 선 → 옅은 아쿠아 그레이 선)
+#     · 화면 위 그라데이션도 크림 #F8DEC4 → 아쿠아 #DDF3F8 · 민트 #E9F7EE
+#   · Warm Cream #F8DEC4 은 진한 카드 위 포인트로만 남깁니다.
+#   · 글자색(Charcoal #55595B)·기능성 테두리·상태 배지 색은 그대로 둡니다.
 #
 # 주의: 사용자가 직접 지정한 기능성 테두리는 절대 건드리지 않습니다.
 #   대여 앱  이용현황 #B1383A(붉은) · 대여 가능 목록 #2F8F62(녹색)
@@ -66,7 +75,7 @@ LOGO_HEAD = (
     f'<link rel="icon" type="image/png" sizes="512x512" href="{LOGO}{LOGO_VER}">\n'
     f'<link rel="shortcut icon" href="{LOGO}{LOGO_VER}">\n'
     f'<link rel="apple-touch-icon" sizes="180x180" href="{APPLE_ICON}{LOGO_VER}">\n'
-    '<meta name="theme-color" content="#FBECDD">\n'
+    '<meta name="theme-color" content="#F6FCFD">\n'
 )
 
 # ── 2. 상단 헤더: 브랜드 텍스트 왼쪽의 작은 정사각 로고(34~36px) ──────────────
@@ -77,7 +86,8 @@ HEADER_SVG_NEW = '        <span class="brand-mark logo">' + logo_img(36) + '</sp
 
 # ── 3. 페이지별 색 덮어쓰기 ─────────────────────────────────────────────────
 BASE_ROOT = '''  color-scheme:light;
-  --paper:#FBECDD;--card:#FFFFFF;--ink:#3B4042;--mute:#55595B;--line:#EFDBC7;
+  --paper:#F6FCFD;--card:#FFFFFF;--ink:#3B4042;--mute:#55595B;--line:#D8E9EC;
+  --sh:0 10px 28px rgba(59,72,75,.07);
   --mint:#34CBD6;--mint-dk:#149BA6;--mint-bg:#E3F7F9;
   --coral:#FD623C;--coral-dk:#D8401F;--coral-bg:#FFEAE3;
   --butter:#F7CE7A;--butter-bg:#FDF4E1;--sky:#8FB6DE;--sky-bg:#EBF2FB;
@@ -89,18 +99,35 @@ LOGO_CSS = '''.brand-mark.logo{width:36px;height:36px;border-radius:11px;backgro
 .login-wrap{min-height:0;overflow-y:auto}'''
 
 # 대여 앱(index) — 주 색은 리보카 Ride 아쿠아
+# 2026-12-12 밝은 바탕: 어두운 갈색 베이지·탁한 크림 → 화이트 + 아쿠아·민트 옅은 틴트
+#   (바탕·카드·헤더·로그인 배경 안쪽의 크림색 판·입력칸을 밝게 바꾸되,
+#    이용현황(붉음)·대여 가능(녹색)·공급자/수요자·매니저(노란 형광) 같은 기능성 색은 건드리지 않습니다)
+BRIGHT = '''
+/* ── 2026-12-12 밝은 바탕 ── */
+.fld input,.fld select{background:#F4FBFC}
+.pill,.search,.opt,.sum,.rate,.form-add input,.gbtn,.ba-col,.asg,.mgr-form input,.cust-box,.lock-time{background:#F4FBFC}
+.ph-t{background:#EFF8FA}
+.sum,.rate{border-color:#CFE7EB}
+.sum .tot{border-top-color:#CFE7EB}
+.opt .bx{border-color:#D5E6EA}
+.tgl .knob{background:#E7F1F3}
+.search input::placeholder,.fld input::placeholder{color:#98A6A9}
+.hero::after{background:linear-gradient(to top,rgba(255,255,255,.62),rgba(255,255,255,0))}
+.ck-i{color:#4F5557}'''
+
 CSS_INDEX = '''/* ===== 리보카 RiBoCa 브랜드 ===== */
 :root{
 ''' + BASE_ROOT + '''
 }
-body{background:#F1DFCB}
+body{background:#E4F1F4}
 .app{background-image:
-  radial-gradient(120% 62% at 6% -8%,#FFF7EC 0%,rgba(255,247,236,0) 62%),
-  radial-gradient(90% 50% at 104% 0%,#F8DEC4 0%,rgba(248,222,196,0) 56%),
-  radial-gradient(rgba(85,89,91,.035) .5px,rgba(0,0,0,0) .6px),
-  radial-gradient(rgba(85,89,91,.02) .5px,rgba(0,0,0,0) .6px);
-  background-size:auto,auto,6px 6px,13px 13px;background-position:0 0,0 0,0 0,4px 7px}
-.sticky-cta{background:rgba(251,236,221,.94)}
+  radial-gradient(120% 62% at 6% -8%,#FFFFFF 0%,rgba(255,255,255,0) 62%),
+  radial-gradient(90% 50% at 104% 0%,#DDF3F8 0%,rgba(221,243,248,0) 56%),
+  radial-gradient(70% 44% at 50% 106%,#E9F7EE 0%,rgba(233,247,238,0) 60%),
+  radial-gradient(rgba(85,95,97,.03) .5px,rgba(0,0,0,0) .6px),
+  radial-gradient(rgba(85,95,97,.018) .5px,rgba(0,0,0,0) .6px);
+  background-size:auto,auto,auto,6px 6px,13px 13px;background-position:0 0,0 0,0 0,0 0,4px 7px}
+.sticky-cta{background:rgba(248,253,254,.94)}
 
 /* 로고 */
 ''' + LOGO_CSS + '''
@@ -137,13 +164,14 @@ body{background:#F1DFCB}
 .grade{background:#2A7C3D}
 .avail{color:#2A7C3D;border-color:var(--care)}
 .chip.on{background:var(--mint-dk)}
-.eyebrow i{background:var(--mint)}'''
+.eyebrow i{background:var(--mint)}''' + BRIGHT
 
 # 공급자 앱(supplier) — 리보카 Share: 민트 + 아쿠아
 CSS_SUPPLIER = '''/* ===== 리보카 RiBoCa 브랜드 ===== */
 :root{
   color-scheme:light;
-  --paper:#FBECDD;--card:#FFFFFF;--ink:#3B4042;--mute:#55595B;--line:#EBDAC6;
+  --paper:#F6FCFD;--card:#FFFFFF;--ink:#3B4042;--mute:#55595B;--line:#D8E9EC;
+  --sh:0 10px 28px rgba(59,72,75,.07);
   --mint:#65C17A;--mint-dk:#2F9447;--mint-bg:#EAF6EC;
   --coral:#FD623C;--coral-dk:#D8401F;--coral-bg:#FFEAE3;
   --butter:#F7CE7A;--butter-dk:#A9791B;--butter-bg:#FDF4E1;
@@ -151,12 +179,12 @@ CSS_SUPPLIER = '''/* ===== 리보카 RiBoCa 브랜드 ===== */
   --brand:#34CBD6;--brand-dk:#149BA6;--brand-bg:#E3F7F9;
   --cream:#F8DEC4;--ivory:#FBECDD;--charcoal:#55595B;
 }
-body{background:#F1DFCB}
+body{background:#E4F1F4}
 .app{background-image:
-  radial-gradient(110% 55% at 100% -6%,#F8DEC4 0%,rgba(248,222,196,0) 60%),
-  radial-gradient(90% 46% at -6% 4%,#F4E6D6 0%,rgba(244,230,214,0) 58%),
-  radial-gradient(rgba(85,89,91,.035) .5px,rgba(0,0,0,0) .6px),
-  radial-gradient(rgba(85,89,91,.02) .5px,rgba(0,0,0,0) .6px);
+  radial-gradient(110% 55% at 100% -6%,#DDF3F8 0%,rgba(221,243,248,0) 60%),
+  radial-gradient(90% 46% at -6% 4%,#E9F7EE 0%,rgba(233,247,238,0) 58%),
+  radial-gradient(rgba(85,95,97,.03) .5px,rgba(0,0,0,0) .6px),
+  radial-gradient(rgba(85,95,97,.018) .5px,rgba(0,0,0,0) .6px);
   background-size:auto,auto,6px 6px,13px 13px;background-position:0 0,0 0,0 0,4px 7px}
 
 /* 로고 */
@@ -176,13 +204,14 @@ body{background:#F1DFCB}
 .st-ready{color:var(--mint-dk);background:var(--mint-bg);border-color:var(--mint)}
 .ln{font-weight:800;font-size:9.5px;border-radius:5px;padding:1px 5px;background:var(--mint-bg);color:#2A7C3D}
 .ln[data-line="리보카 Bounce"]{background:var(--coral-bg);color:var(--coral-dk)}
-.ln[data-line="리보카 Ride"]{background:var(--brand-bg);color:#117F89}'''
+.ln[data-line="리보카 Ride"]{background:var(--brand-bg);color:#117F89}''' + BRIGHT
 
 # 관리자 앱(admin) — 운영 화면: 아쿠아 + 아이보리
 CSS_ADMIN = '''/* ===== 리보카 RiBoCa 브랜드 ===== */
 :root{
   color-scheme:light;
-  --paper:#FBECDD;--card:#FFFFFF;--ink:#3B4042;--mute:#55595B;--line:#EADBC8;
+  --paper:#F6FCFD;--card:#FFFFFF;--ink:#3B4042;--mute:#55595B;--line:#D8E9EC;
+  --sh:0 10px 28px rgba(59,72,75,.07);
   --accent:#149BA6;--accent-bg:#E3F7F9;
   --warn:#8A7312;--warn-bg:#FDF3DC;
   --brand:#34CBD6;--brand-dk:#149BA6;--brand-bg:#E3F7F9;
@@ -190,18 +219,24 @@ CSS_ADMIN = '''/* ===== 리보카 RiBoCa 브랜드 ===== */
   --coral:#FD623C;--coral-dk:#D8401F;--coral-bg:#FFEAE3;
   --cream:#F8DEC4;--ivory:#FBECDD;--charcoal:#55595B;
 }
-body{background:#F1DFCB}
+body{background:#E4F1F4}
+.app{background-image:
+  radial-gradient(120% 58% at 4% -8%,#FFFFFF 0%,rgba(255,255,255,0) 62%),
+  radial-gradient(90% 50% at 104% 0%,#DDF3F8 0%,rgba(221,243,248,0) 56%),
+  radial-gradient(70% 44% at 50% 106%,#E9F7EE 0%,rgba(233,247,238,0) 60%);
+  background-size:auto,auto,auto;background-position:0 0,0 0,0 0}
 .brand .brand-mark.logo{width:34px;height:34px;border-radius:10px;background:#fff;box-shadow:0 3px 8px rgba(85,89,91,.16);overflow:hidden;display:block;flex:none}
 .brand .brand-mark.logo img{width:100%;height:100%;display:block;object-fit:cover}
 .kpi.acc b{color:var(--brand-dk)}
 .pickle-box{border-color:var(--brand)}
-.tab.on,.gbtn.on,.asg.on{background:var(--charcoal);border-color:var(--charcoal)}'''
+.tab.on,.gbtn.on,.asg.on{background:var(--charcoal);border-color:var(--charcoal)}''' + BRIGHT
 
 # 매니저 앱(manager) — 운영 화면: 아쿠아 + 아이보리
 CSS_MANAGER = '''/* ===== 리보카 RiBoCa 브랜드 ===== */
 :root{
   color-scheme:light;
-  --paper:#FBECDD;--card:#FFFFFF;--ink:#3B4042;--mute:#55595B;--line:#EADBC8;
+  --paper:#F6FCFD;--card:#FFFFFF;--ink:#3B4042;--mute:#55595B;--line:#D8E9EC;
+  --sh:0 10px 28px rgba(59,72,75,.07);
   --accent:#149BA6;--accent-bg:#E3F7F9;
   --warn:#8A7312;--warn-bg:#FDF3DC;
   --brand:#34CBD6;--brand-dk:#149BA6;--brand-bg:#E3F7F9;
@@ -209,13 +244,18 @@ CSS_MANAGER = '''/* ===== 리보카 RiBoCa 브랜드 ===== */
   --coral:#FD623C;--coral-dk:#D8401F;--coral-bg:#FFEAE3;
   --cream:#F8DEC4;--ivory:#FBECDD;--charcoal:#55595B;
 }
-body{background:#F1DFCB}
-.app{box-shadow:0 0 32px rgba(85,89,91,.08)}
+body{background:#E4F1F4}
+.app{background-image:
+  radial-gradient(120% 58% at 4% -8%,#FFFFFF 0%,rgba(255,255,255,0) 62%),
+  radial-gradient(90% 50% at 104% 0%,#DDF3F8 0%,rgba(221,243,248,0) 56%),
+  radial-gradient(70% 44% at 50% 106%,#E9F7EE 0%,rgba(233,247,238,0) 60%);
+  background-size:auto,auto,auto;background-position:0 0,0 0,0 0;
+  box-shadow:0 0 32px rgba(85,89,91,.08)}
 .brand .brand-mark.logo{width:34px;height:34px;border-radius:10px;background:#fff;box-shadow:0 3px 8px rgba(85,89,91,.16);overflow:hidden;display:block;flex:none}
 .brand .brand-mark.logo img{width:100%;height:100%;display:block;object-fit:cover}
 .act{background:var(--brand-dk)}
 .login-btn{background:var(--brand-dk);box-shadow:0 8px 18px rgba(20,155,166,.22)}
-.kpi.acc b{color:var(--brand-dk)}'''
+.kpi.acc b{color:var(--brand-dk)}''' + BRIGHT
 
 BRAND_CSS = {'index.html': CSS_INDEX, 'supplier.html': CSS_SUPPLIER,
              'admin.html': CSS_ADMIN, 'manager.html': CSS_MANAGER}
